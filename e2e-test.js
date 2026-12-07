@@ -384,7 +384,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       fk.w.goStep(3); const jd = fk.d.querySelector('.step[data-step="3"] .sec');
       check('Fokus ikut pindah langkah: setelah goStep fokus ada di judul langkah baru (role=heading, tabindex=-1); tidak mencuri fokus saat halaman dimuat', !awal && fk.d.activeElement === jd && jd.getAttribute('tabindex') === '-1' && jd.getAttribute('role') === 'heading', { awal, aktif: fk.d.activeElement && (fk.d.activeElement.id || fk.d.activeElement.className) }); }
     { const tn = await open('ADC_Form2_Asesmen_Umum_Dokter.html'); const kartu = [...tn.d.querySelectorAll('#ovl_acne .sev-card')]; tn.w.pickStage('acne', 2);
-      check('Tahap Acne bernomor saja: kartu tanpa nama mirip derajat (tak ada .sev-name, tak ada "Ringan"/"Menengah–Berat"), judul blok "TAHAP 1..4", ringkasan perawat "Acne · Tahap 2"', kartu.length === 4 && kartu.every(k => !k.querySelector('.sev-name') && !/Ringan|Menengah|Berat/.test(k.textContent)) && [...tn.d.querySelectorAll('#ovl_acne .stage-head')].every((h, i) => h.textContent.startsWith('TAHAP ' + (i + 1) + ' ·')) && tn.w._psNamaTahap('acne', 2) === 'Tahap 2' && /Acne · Tahap 2/.test(tn.w._serahData().prog || ''), { prog: tn.w._serahData().prog }); }
+      check('Tahap Acne bernomor saja: kartu tanpa nama mirip derajat (tak ada .sev-name, tak ada "Ringan"/"Menengah–Berat"), judul blok "TAHAP 1..4", ringkasan perawat "Acne · Tahap 2"', kartu.length === 4 && kartu.every(k => !k.querySelector('.sev-name') && !/Ringan|Menengah|Berat/.test(k.textContent)) && [...tn.d.querySelectorAll('#ovl_acne .stage-head .sg-t')].every((h, i) => h.textContent === 'Tahap ' + (i + 1)) && kartu.every(k => !k.querySelector('.sev-desc')) && tn.w._psNamaTahap('acne', 2) === 'Tahap 2' && /Acne · Tahap 2/.test(tn.w._serahData().prog || ''), { prog: tn.w._serahData().prog }); }
     { const cssL = fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8'); const blk = (cssL.match(/LANTAI KETERBACAAN LAYAR[\s\S]*?\n\}\n/) || [''])[0];
       check('Lantai layar: th, .subhead, span.rn/.req/.pn, .lb, .k, .sk, .mdlg-l = 12 px; isian form program (ln, tx-extra, td-input, td-in) min-height 44 px; hanya @media screen', /@media screen\{/.test(blk) && /font-size:12px !important/.test(blk) && ['th', 'span.rn', 'span.req', 'span.pn', 'span.sk', '.mdlg-l', '.ovl .subhead'].every(s => blk.includes(s)) && /\.ovl input\.ln, \.ovl input\.tx-extra, \.ovl input\.td-input, \.ovl input\.td-in\{min-height:44px;\}/.test(blk), blk.slice(0, 120)); }
     { const kz = await open('ADC_Form2_Asesmen_Umum_Dokter.html'); await sleep(50); const z = $(kz.d, 'sched_zone'), ctl = [...z.querySelectorAll('button,input,select,textarea')];
@@ -396,7 +396,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
     { const pk = await open('ADC_Form2_Asesmen_Umum_Dokter.html'); const ka = pk.d.querySelector('#ovl_acne .pm-kosong'), km = pk.d.querySelector('#ovl_melasma .pm-kosong');
       const bagianBlok = pk.d.querySelector('#ac_block-1').closest('.pmpart'), bagianKartu = pk.d.querySelector('#ovl_acne .sev-card').closest('.pmpart');
       pk.w.openProg('acne'); pk.w.pmKeTahap('acne'); await sleep(100);
-      check('Form program: bagian Resep & prosedur punya keadaan-kosong (Acne & Melasma) di bagian yang sama dengan blok tahap, tombol "Pilih tahap" membuka bagian kartu tahap; disembunyikan lewat :has(.stage-block.show)', !!ka && !!km && /Belum ada tahap/.test(ka.textContent) && ka.closest('.pmpart') === bagianBlok && bagianKartu.classList.contains('on') && /\.pmpart:has\(\.stage-block\.show\) \.pm-kosong/.test(fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8')), { on: bagianKartu.className }); }
+      check('Form program: bagian Resep & prosedur punya keadaan-kosong (Acne & Melasma) di bagian yang sama dengan blok tahap, tombol "Pilih tahap" membuka bagian kartu tahap; disembunyikan lewat :has(.stage-block.show)', !!ka && !!km && /Belum ada perawatan yang disusun/.test(ka.textContent) && ka.closest('.pmpart') === bagianBlok && bagianKartu.classList.contains('on') && /\.pmpart:has\(\.stage-block\.show\) \.pm-kosong/.test(fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8')), { on: bagianKartu.className }); }
     { const hc = a.w.consentHTML({ no: 'IC-X', tanggal: '2026-11-11T03:00:00Z', dokter: 'dr. Uji', program: ['acne'], pasien: { nama: 'P', rm: 'R' }, tindakan: [{ nama: 'Excel V' }, { nama: 'Excel-V' }, { nama: 'Peeling' }, { nama: 'PicoSure Pro' }],
         penjelasan: { diagnosis: 'Acne vulgaris\nderajat IGA 3', tindakan_tujuan: 'Excel V, Peeling — bertujuan mengurangi lesi aktif.', risiko: '• Excel V: kemerahan 1–3 hari; jarang: lepuh\n• PicoSure Pro: kemerahan 1–3 hari; jarang: lepuh\n• Peeling: perih; jarang: infeksi\nRisiko umum: hasil berbeda antar individu.', alternatif: 'Topikal saja', tanpa_tindakan: 'lesi bertambah', prognosis: 'Bertahap', biaya: '' } });
       check('Lembar consent: judul bagian berupa pertanyaan, tindakan tanpa duplikat (Excel V/Excel-V = 1), tujuan tanpa daftar ulang, risiko jadi tabel 3 kolom dengan tindakan berisiko sama digabung, pilihan MENYETUJUI/MENOLAK',
@@ -700,7 +700,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
     { const pg = await open('ADC_Form2_Asesmen_Umum_Dokter.html');
       const tick = (sel, txt) => { const l = [...pg.d.querySelectorAll(sel + ' label')].find(x => x.textContent.replace(/\s+/g, ' ').trim().startsWith(txt)); l.querySelector('input').checked = true; };
       pg.w.pickStage('acne', 2); pg.w.setIGA('ac_iga', '2');
-      tick('#ovl_acne .ff-table', 'Kulit berminyak'); tick('#ovl_acne .ff-table', 'Metabolic Health'); tick('#ac_block-2', 'Excel V');
+      tick('#ovl_acne .ff-table', 'Kulit berminyak'); tick('#ovl_acne .ff-table', 'Metabolic Health'); pg.w.susunSet('acne', 'p', 'Excel V', 2, true);
       tick('#ovl_acne .qline', 'Ya');
       pg.d.querySelector('#ovl_acne label.consent-item input').checked = true;
       pg.d.querySelector('#ovl_acne .tx-extra').value = 'Diet rendah GI';
@@ -744,15 +744,15 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       check('F2: intake lama (tanpa foto_izin) tidak diberi label "belum dicatat"', !/belum dicatat/.test($(lg.d, 'intake_body').textContent) && !/izin lisan/.test($(lg.d, 'intake_body').textContent)); }
     { const ok = await open('ADC_Form2_Asesmen_Umum_Dokter.html');
       const oral = [...ok.d.querySelectorAll('#ac_block-2 .rx-table')].pop().querySelectorAll('tbody tr td:first-child input');
-      const ph = [...oral].map(i => i.getAttribute('data-ph') || i.placeholder);
+      const ph = ok.w._katalog.acne.m;   /* sejak susun-tahap: protokol lama hidup sebagai KATALOG pilihan (nama saja) */
       check('Acne selaras Dr. Oku: isotretinoin low-dose pertama, antibiotik terakhir & jangka pendek, tanpa kotak peringatan, BPO dulu, triase risiko bekas, Panduan §8',
         /^Isotretinoin low-dose/.test(ph[0]) && /Antibiotik oral — jangka pendek/.test(ph[ph.length - 1]) && !ok.d.querySelector('#ac_block-2 .warn-box') /* kotak peringatan dihapus 2026-10-23 atas permintaan; rinciannya di Panduan §8 */ &&
-        [...ok.d.querySelectorAll('#ovl_acne .rx-table input')].some(i => /^BPO 2,5/.test(i.getAttribute('data-ph') || '')) && [...ok.d.querySelectorAll('#ovl_acne .qline .q')].some(q => /risiko bekas/i.test(q.textContent)) &&
+        ok.w._katalog.acne.o.some(n => /^BPO 2,5/.test(n)) && oral.length === 1 && [...ok.d.querySelectorAll('#ovl_acne .qline .q')].some(q => /risiko bekas/i.test(q.textContent)) &&
         /id="oku"/.test(fs.readFileSync(path.join('www', 'ADC_Panduan_Pengisian_Form.html'), 'utf8')), ph); }
     /* ===== 5h. pemilih produk resep ===== */
     { const rp = await open('ADC_Form2_Asesmen_Umum_Dokter.html');
       const tbs = [...rp.d.querySelectorAll('#ac_block-2 .rx-table')];
-      check('Rx picker: daftar produk tersuntik (>=170) & tombol ▾ hanya di tabel topikal (bukan Obat Minum)', rp.w.ADC_PRODUK.length >= 170 && tbs[0].querySelectorAll('.rxpick-btn').length === 3 && tbs[tbs.length - 1].querySelectorAll('.rxpick-btn').length === 0 && rp.d.querySelectorAll('#hr_rxTable .rxpick-btn').length >= 4, { n: rp.w.ADC_PRODUK.length });
+      check('Rx picker: daftar produk tersuntik (>=170) & tombol ▾ hanya di tabel topikal (bukan Obat Minum)', rp.w.ADC_PRODUK.length >= 170 && tbs[0].querySelectorAll('.rxpick-btn').length === 1 && tbs[tbs.length - 1].querySelectorAll('.rxpick-btn').length === 0 && rp.d.querySelectorAll('#hr_rxTable .rxpick-btn').length >= 4, { n: rp.w.ADC_PRODUK.length });
       rp.w.pickStage('acne', 1);
       const inp = rp.d.querySelector('#ac_block-1 .rx-table tbody tr td input');
       rp.w.openRxPick(inp);
@@ -763,7 +763,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       hits[0].click();
       const ins = inp.closest('tr').querySelectorAll('input');
       check('Rx picker: pilih produk mengisi nama + jadwal + cara pakai, dialog tertutup, resep terekam', /Benzopalene/.test(ins[0].value) && ins[1].value === 'Pagi atau Malam' && /totol/.test(ins[2].value) && !rp.d.getElementById('rxpick').classList.contains('on') && rp.w.collectRx().some(r => /Benzopalene/.test(r.obat)), [...ins].map(i => i.value));
-      const inp2 = rp.d.querySelectorAll('#ac_block-1 .rx-table tbody tr:not(.rx-saran)')[1].querySelector('td input');
+      const inp2 = rp.w.tambahBarisRx(rp.d.querySelector('#ac_block-1 .rx-table')).querySelector('td input');
       rp.w.openRxPick(inp2); const q2 = rp.d.getElementById('rxp_q'); q2.value = 'Night Cream B 10'; q2.dispatchEvent(new rp.w.Event('input', { bubbles: true }));
       check('Rx picker: pencarian tanpa hasil di tab Acne jatuh ke semua kategori (dengan catatan)', rp.w._rxKat === 'Acne' && /menampilkan semua kategori/.test(rp.d.getElementById('rxp_list').textContent) && rp.d.querySelectorAll('#rxp_list .rxp-it').length === 1);
       rp.d.querySelector('#rxp_list .rxp-it').click();
@@ -774,7 +774,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       gt.w.applyIntake({ doc: 'ADC-INTAKE', pasien: { nama: 'Bumil', rm: 'RM-GATE' }, kritis: { alergi_nihil: true, hormonal: ['Sedang hamil'], flags: ['SEDANG HAMIL'] }, penugasan: {}, pengukuran: {}, persetujuan: {} });
       set(gt.d, 'd2_dx', 'Acne'); gt.w.pickStage('acne', 1);
       const rx = gt.d.querySelectorAll('#ac_block-1 .rx-table tbody tr:not(.rx-saran)')[0].querySelectorAll('input'); rx[0].value = 'Isotretinoin 20 mg'; rx[1].value = '1x1';
-      [...gt.d.querySelectorAll('#ac_block-1 label.chk-item')].find(l => /Peeling/.test(l.textContent)).querySelector('input').checked = true;
+      gt.w.susunSet('acne', 'p', 'Peeling', 1, true);
       await signoff(gt, { batal: true }); chk(gt.d, 'alergi_none'); gt.w.updateReq();
       check('Gerbang: bendera HAMIL tampil di D0 dan di atas cermin resep D3 (menyebut obat berisiko), baris Isotretinoin ditandai ⚠, baris skrining berbingkai merah',
         $(gt.d, 'hamil_box').style.display !== 'none' && /SEDANG HAMIL/.test($(gt.d, 'hamil_v').textContent) && $(gt.d, 'hamil_box_rx').style.display !== 'none' && /Isotretinoin/.test($(gt.d, 'hamil_rx_v').textContent) &&
@@ -785,7 +785,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       gt.w.openProg('acne');
       const bands = [...gt.d.querySelectorAll('#ovl_acne .rxhamil')];
       check('Gerbang modal: strip konteks menyebut PASIEN SEDANG HAMIL; pita hamil di atas tiap tabel resep Acne; baris Isotretinoin ditandai rx-risk', /PASIEN SEDANG HAMIL/.test($(gt.d, 'ctx_acne').textContent) && bands.length === gt.d.querySelectorAll('#ovl_acne .rx-table').length && bands.every(b => !b.hidden) && gt.d.querySelector('#ac_block-1 .rx-table tbody tr:first-child').classList.contains('rx-risk'), { bands: bands.length, hidden: bands.map(b => b.hidden) });
-      { const r2 = gt.d.querySelectorAll('#ac_block-1 .rx-table tbody tr:not(.rx-saran)')[1], i2 = r2.querySelector('input'); i2.value = 'Niacinamide 5%'; i2.dispatchEvent(new gt.w.Event('input', { bubbles: true }));
+      { const r2 = gt.w.tambahBarisRx(gt.d.querySelector('#ac_block-1 .rx-table')), i2 = r2.querySelector('input'); i2.value = 'Niacinamide 5%'; i2.dispatchEvent(new gt.w.Event('input', { bubbles: true }));
         const aman = !r2.classList.contains('rx-risk'); i2.value = 'Tretinoin 0,05%'; i2.dispatchEvent(new gt.w.Event('input', { bubbles: true }));
         check('Gerbang modal: baris ditandai LANGSUNG saat obat berisiko diketik (Niacinamide aman, Tretinoin ditandai)', aman && r2.classList.contains('rx-risk')); }
       check('Gerbang modal: pasien tidak hamil -> pita tersembunyi & tidak ada baris ditandai', (a.w.openProg('acne'), [...a.d.querySelectorAll('#ovl_acne .rxhamil')].every(b => b.hidden) && !a.d.querySelector('#ovl_acne tr.rx-risk') && !/HAMIL/.test($(a.d, 'ctx_acne').textContent)));
@@ -837,7 +837,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       set(ra.d, 'd2_dx', 'Acne'); ra.w.pickStage('acne', 2);
       const tabs = [...ra.d.querySelectorAll('#ovl_acne .rx-table, #ovl_melasma .rx-table, #hr_rxTable')];
       { const me = ['P','A','M'].map(k => [...ra.d.querySelectorAll('#me_block-' + k + ' .rx-table')]);
-        check('Melasma: tiap tahap punya tabel Cream + tabel Obat Minum terpisah (Tranexamic di oral, bukan di cream)', me.every(t => t.length === 2 && !/Dosis/.test(t[0].querySelector('thead').textContent) && /Dosis/.test(t[1].querySelector('thead').textContent) && ![...t[0].querySelectorAll('input')].some(i => /Tranexamic/.test(i.getAttribute('data-ph') || '')) && [...t[1].querySelectorAll('input')].some(i => /Tranexamic/.test(i.getAttribute('data-ph') || '')) && !t[1].querySelector('.rxpick-btn') && !!t[0].querySelector('.rxpick-btn')), me.map(t => t.length)); }
+        check('Melasma: tiap tahap punya tabel Cream + tabel Obat Minum terpisah (Tranexamic di oral, bukan di cream)', me.every(t => t.length === 2 && !/Dosis/.test(t[0].querySelector('thead').textContent) && /Dosis/.test(t[1].querySelector('thead').textContent) && !ra.w._katalog.melasma.o.some(n => /Tranexamic/.test(n)) && ra.w._katalog.melasma.m.some(n => /Tranexamic/.test(n)) && !t[1].querySelector('.rxpick-btn') && !!t[0].querySelector('.rxpick-btn')), me.map(t => t.length)); }
       check('Rx: tiap tabel resep (cream, obat minum, hair) punya tombol + Tambah baris', tabs.length > 0 && tabs.every(t => t.nextElementSibling && t.nextElementSibling.classList.contains('rxadd')), tabs.length);
       const oral = [...ra.d.querySelectorAll('#ac_block-2 .rx-table')].find(t => /Dosis/.test(t.querySelector('thead').textContent)), cream = ra.d.querySelector('#ac_block-2 .rx-table');
       const n0 = oral.querySelectorAll('tbody tr').length; oral.nextElementSibling.click(); const trO = oral.querySelector('tbody tr:last-child');
@@ -850,17 +850,32 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       trO.querySelector('.rxdel').click();
       check('Rx: hapus baris tambahan', oral.querySelectorAll('tbody tr').length === n0 && !ra.w.collectRx().some(r => /Azithromycin/.test(r.obat)));
       { const tb2 = ra.w.tambahBarisRx(oral); check('Rx: baris tambahan tidak mewarisi rx-kosong (tetap tampil)', !!tb2 && !tb2.classList.contains('rx-kosong') && tb2.classList.contains('rx-added')); tb2.remove(); }
-      /* saran protokol */
-      { const rows = [...oral.querySelectorAll('tbody tr:not(.rx-saran)')].filter(r => r.getAttribute('data-saran-ok')), sarans = oral.querySelectorAll('tbody tr.rx-saran');
-        const in0 = rows[0].querySelectorAll('input');
-        check('Rx saran: tiap baris oral punya baris "Saran protokol" (tanpa input), kolom input hanya petunjuk kategori, placeholder asli di data-ph', sarans.length === rows.filter(r => r.querySelector('input').getAttribute('data-ph')).length && [...sarans].every(s => !s.querySelector('input')) && in0[0].placeholder === 'obat minum' && /^Isotretinoin low-dose/.test(in0[0].getAttribute('data-ph')) && /Isotretinoin low-dose/.test(sarans[0].textContent), { s: sarans.length, ph: in0[0].placeholder });
-        check('Rx saran: tanpa diketik, resep tetap KOSONG (saran bukan resep)', !ra.w.collectRx().some(r => /Isotretinoin/.test(r.obat)));
-        check('Rx dinding: baris isian kosong tersembunyi (rx-kosong) selama ada saran; CSS display:none', rows.every(r => r.classList.contains('rx-kosong')) && /\.ovl tr\.rx-kosong\{display:none;\}/.test(fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8')));
-        sarans[0].querySelector('.rs-pakai').click();
-        check('Rx pilihan: Pakai mengisi NAMA saja (jadwal/cara/durasi dibiarkan kosong untuk dokter), baris pilihan tersembunyi, baris isian tampil, resep & isian handoff memuatnya', in0[0].value === in0[0].getAttribute('data-ph') && in0[1].value === '' && in0[2].value === '' && in0[3].value === '' && !/ · /.test(sarans[1].textContent) && sarans[0].classList.contains('used') && !rows[0].classList.contains('rx-kosong') && ra.w.collectRx().some(r => /^Isotretinoin low-dose/.test(r.obat) && !r.jadwal), { v: in0[0].value });
-        in0[0].value = ''; in0[0].dispatchEvent(new ra.w.Event('input', { bubbles: true }));
-        check('Rx saran: mengosongkan kolom obat memunculkan saran lagi (baris isian tersembunyi lagi)', !sarans[0].classList.contains('used') && rows[0].classList.contains('rx-kosong'));
-        check('Rx saran: baris cream juga punya saran; tabel hair tidak', ra.d.querySelectorAll('#ac_block-2 .rx-table')[0].querySelector('tr.rx-saran') !== null && ra.d.querySelector('#hr_rxTable tr.rx-saran') === null); } }
+      /* susun tahap (menggantikan baris "Saran protokol": dokter memilih sendiri dari daftar, tidak ada yang baku) */
+      { const kat = ra.w._katalog.acne, cssS = fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8');
+        check('Susun tahap: katalog dipanen dari protokol lama (prosedur, obat oles, obat minum) — nama saja; matriks = satu baris per perawatan dengan tombol Tahap 1–4 (Acne) / A–C (Melasma) 44 px; tidak ada baris saran/Pakai; tabel hair tidak berubah',
+          kat.p.includes('Peeling') && kat.o.some(n => /^BPO 2,5/.test(n)) && /^Isotretinoin low-dose/.test(kat.m[0]) && ra.d.querySelectorAll('#susun_acne .sg-row').length === kat.p.length + kat.o.length + kat.m.length && ra.d.querySelector('#susun_acne .sg-row').querySelectorAll('button[data-k]').length === 4 && [...ra.d.querySelector('#susun_melasma .sg-row').querySelectorAll('button[data-k]')].map(b => b.textContent).join('') === 'ABC' && !ra.d.querySelector('#ovl_acne tr.rx-saran, #ovl_melasma tr.rx-saran') && /\.susun \.sg-k button\{[^}]*width:44px;height:44px/.test(cssS) && ra.d.querySelector('#hr_rxTable tr.rx-saran') === null, { p: kat.p.length, o: kat.o.length, m: kat.m.length });
+        const su = await open('ADC_Form2_Asesmen_Umum_Dokter.html'); await sleep(40); const W = su.w, D = su.d;
+        const btn = (n, k) => [...D.querySelectorAll('#susun_acne .sg-row')].find(r => r.getAttribute('data-n') === n).querySelector('button[data-k="' + k + '"]');
+        const lab = (blok, n) => [...$(D, blok).querySelectorAll('.sg-p label')].find(l => l.getAttribute('data-n') === n);
+        const kosongAwal = !D.querySelector('.susun button.on') && !D.querySelector('#ovl_acne .stage-block [data-n]') && !W._stage.acne;
+        const drugO = W._katalog.acne.o[0], drugM = W._katalog.acne.m[0];
+        btn('Excel V', 2).click(); btn(drugM, 2).click(); btn('Peeling', 1).click(); btn(drugO, 1).click();
+        check('Susun tahap: awalnya tidak ada yang terpilih; perawatan pertama yang dipilih menjadikan tahapnya "berjalan sekarang" (Tahap 2 boleh lebih dulu); tahap lain yang berisi tampil sebagai rencana; tombol matriks tertekan',
+          kosongAwal && W._stage.acne === 2 && $(D, 'ac_block-2').classList.contains('show') && $(D, 'ac_block-1').classList.contains('rencana') && !$(D, 'ac_block-1').classList.contains('show') && !$(D, 'ac_block-3').classList.contains('rencana') && btn('Excel V', 2).getAttribute('aria-pressed') === 'true' && btn('Excel V', 1).getAttribute('aria-pressed') === 'false' && /berjalan sekarang/.test($(D, 'ac_block-2').querySelector('.sg-st').textContent) && /rencana/.test($(D, 'ac_block-1').querySelector('.sg-st').textContent), { st: W._stage.acne, kosongAwal });
+        const trM = [...D.querySelectorAll('#ac_block-2 table[data-j="m"] tbody tr')].find(t => t.getAttribute('data-n') === drugM), cm = trM.querySelectorAll('input');
+        check('Susun tahap: blok tahap terisi dari pilihan — prosedur tercentang, baris obat hanya berisi NAMA (dosis/indikasi/durasi kosong, tidak baku)', !!lab('ac_block-2', 'Excel V') && lab('ac_block-2', 'Excel V').querySelector('input').checked && cm[0].value === drugM && cm[1].value === '' && cm[2].value === '' && cm[3].value === '', [...cm].map(i => i.value));
+        cm[1].value = '1x1'; const rxs = W.collectRx(), pd = W._progDetail().acne;
+        check('Susun tahap: resep hari ini = tahap berjalan saja (obat tahap lain tidak ikut); handoff memuat susunan SEMUA tahap; isian & rinci mencatat prosedur tahap berjalan',
+          rxs.some(r => r.obat === drugM && r.jadwal === '1x1') && !rxs.some(r => r.obat === drugO) && pd.susunan.length === 2 && String(pd.susunan[0].tahap) === '1' && pd.susunan[0].prosedur.includes('Peeling') && pd.susunan[0].oles[0].obat === drugO && pd.susunan[1].minum[0].jadwal === '1x1' && pd.isian.includes('Excel V') && !pd.isian.includes('Peeling') && pd.rinci.some(x => x.t === 'cek' && x.k === 'Prosedur' && x.v.includes('Excel V')), { su: pd.susunan, isian: pd.isian });
+        W.pickStage('acne', 1);
+        check('Susun tahap: mengganti tahap berjalan menukar peran blok (Tahap 1 berjalan, Tahap 2 jadi rencana) dan resep ikut', $(D, 'ac_block-1').classList.contains('show') && $(D, 'ac_block-2').classList.contains('rencana') && W.collectRx().some(r => r.obat === drugO) && !W.collectRx().some(r => r.obat === drugM));
+        btn('Peeling', 1).click(); const cb2 = lab('ac_block-2', 'Excel V').querySelector('input'); cb2.checked = false; cb2.dispatchEvent(new W.Event('change', { bubbles: true }));
+        check('Susun tahap: melepas lewat matriks atau lewat centang di blok menghapus perawatan dari tahap itu', !lab('ac_block-1', 'Peeling') && !lab('ac_block-2', 'Excel V') && btn('Excel V', 2).getAttribute('aria-pressed') === 'false' && btn('Peeling', 1).getAttribute('aria-pressed') === 'false');
+        const lain = D.querySelector('#susun_acne .sg-grp[data-j="p"] .sg-lain'); lain.value = 'Tindakan Uji'; lain.nextElementSibling.click(); btn('Tindakan Uji', 3).click();
+        const data = W._susunData('acne'); W.susunKosong('acne'); const kosong = W._susunData('acne').length === 0; W.susunMuat('acne', data);
+        let dok = ''; try { dok = W.handoffDocHTML({ doc: 'ADC-HANDOFF', pasien: {}, asesmen: { resep: [] }, penerbitan: {}, program_detail: { acne: { program: 'Acne', susunan: data } } }); } catch (x) { dok = 'ERR ' + x.message; }
+        check('Susun tahap: perawatan "lainnya" bisa ditambah & dipasang; susunan bisa dikosongkan dan dibangun kembali dari data; ringkasan handoff memuat "Rencana tahapan"',
+          W._katalog.acne.p.includes('Tindakan Uji') && !!lab('ac_block-3', 'Tindakan Uji') && $(D, 'ac_block-3').classList.contains('rencana') && kosong && JSON.stringify(W._susunData('acne')) === JSON.stringify(data) && /Rencana tahapan/.test(dok) && /Tahap 3: Tindakan Uji/.test(W._susunTeks(data)), { dok: dok.slice(0, 80), teks: W._susunTeks(data) }); } }
 
     { const rb = await open('ADC_Form2_Asesmen_Umum_Dokter.html');
       set(rb.d, 'd2_dx', 'Acne'); rb.w.pickStage('acne', 2);
@@ -914,7 +929,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       check('Modal program: fokus masuk ke tombol bagian aktif saat dibuka (aria-current=step)', inside && md.d.activeElement.classList.contains('on') && md.d.activeElement.getAttribute('aria-current') === 'step', md.d.activeElement && (md.d.activeElement.id || md.d.activeElement.className));
       const cards = [...md.d.querySelectorAll('.ovl .sev-card')];
       md.w.pickStage('acne', 2);
-      check('Modal program: 7 kartu tahap = <button aria-pressed>; pilih tahap 2 -> pressed hanya di kartu 2; isi kartu tetap (tag/nama/desk)', cards.length === 7 && cards.every(c => c.tagName === 'BUTTON' && c.hasAttribute('aria-pressed')) && $(md.d, 'ac_sev-2').getAttribute('aria-pressed') === 'true' && $(md.d, 'ac_sev-1').getAttribute('aria-pressed') === 'false' && $(md.d, 'ac_sev-2').querySelector('.sev-tag').textContent === 'Tahap 2' && !!$(md.d, 'ac_sev-2').querySelector('.sev-desc'));
+      check('Modal program: 7 kartu tahap = <button aria-pressed>; pilih tahap 2 -> pressed hanya di kartu 2; isi kartu tetap (tag/nama/desk)', cards.length === 7 && cards.every(c => c.tagName === 'BUTTON' && c.hasAttribute('aria-pressed')) && $(md.d, 'ac_sev-2').getAttribute('aria-pressed') === 'true' && $(md.d, 'ac_sev-1').getAttribute('aria-pressed') === 'false' && $(md.d, 'ac_sev-2').querySelector('.sev-tag').textContent === 'Tahap 2' && !$(md.d, 'ac_sev-2').querySelector('.sev-desc') && !!$(md.d, 'me_sev-A').querySelector('.sev-name'));
       md.d.querySelector('#ovl_acne .pmx').focus(); md.d.dispatchEvent(new md.w.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
       check('Modal program: Shift+Tab dari × memutar ke elemen terakhir yang terlihat di modal (perangkap fokus)', md.d.activeElement && $(md.d, 'ovl_acne').contains(md.d.activeElement) && !md.d.activeElement.classList.contains('pmx'), md.d.activeElement && (md.d.activeElement.id || md.d.activeElement.className));
       md.w.closeProg('acne');
