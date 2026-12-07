@@ -563,6 +563,25 @@ label.opt.lbl-hamil{border:1.5px solid var(--accent-deep,#8E4A33);background:#FB
 .ovl .pmnav button.pm-selesai{background:var(--accent-act);border-color:var(--accent-act);color:#fff;font-weight:620;}
 .ovl .pmnav button.pm-selesai:hover{background:var(--accent-deep);border-color:var(--accent-deep);}
 @media print{ .ovl .pmpart{display:block !important;} .ovl .pmrail,.ovl .pmnav{display:none !important;} }
+/* cetak satu bagian sebagai lembar kosong (isi tulis tangan) */
+.ovl .pk-bar{margin:18px 0 0;display:flex;justify-content:flex-end;}
+.ovl .pk-btn{font:inherit;font-size:14px;font-weight:560;min-height:44px;padding:0 18px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);cursor:pointer;}
+.pk-judul{display:none;}
+@media print{
+  .ovl .pk-bar{display:none !important;}
+  .ovl.pk-bagian .pmpart:not(.pk-on){display:none !important;}
+  .ovl.pk-bagian .pk-judul{display:block;border-bottom:1.5pt solid #000;padding-bottom:6pt;margin:0 0 10pt;font-size:12pt;}
+  .ovl.pk-bagian .pk-judul b{display:block;font-size:13pt;} .ovl.pk-bagian .pk-judul > span{font-size:9pt;color:#6B6F6C;}
+  .ovl.pk-bagian .pk-id{display:flex;flex-wrap:wrap;gap:6pt 22pt;margin-top:10pt;font-size:10pt;}
+  /* isian layar disembunyikan: kotak teks kosong, centang/pilihan tampil sebagai kotak kosong */
+  .ovl.pk-kosong input,.ovl.pk-kosong textarea,.ovl.pk-kosong select{color:transparent !important;-webkit-text-fill-color:transparent !important;}
+  .ovl.pk-kosong input::placeholder,.ovl.pk-kosong textarea::placeholder{color:transparent !important;}
+  .ovl.pk-kosong input[type=checkbox],.ovl.pk-kosong input[type=radio]{-webkit-appearance:none;appearance:none;width:11pt;height:11pt;border:1pt solid #000 !important;background:#fff !important;}
+  .ovl.pk-kosong label,.ovl.pk-kosong button{background:#fff !important;box-shadow:none !important;border-color:#C8CBC8 !important;color:#000 !important;font-weight:400 !important;}
+  .ovl.pk-kosong .rbopt::before{display:none !important;}
+  .ovl.pk-kosong input.ln,.ovl.pk-kosong textarea{min-height:22pt;border-bottom:1pt solid #000 !important;}
+  .ovl.pk-kosong .igamirror,.ovl.pk-kosong .mstat,.ovl.pk-kosong .ctx,.ovl.pk-kosong .rxhamil{display:none !important;}
+}
 .ovl .pmodal .sec-label{gap:10px;align-items:baseline;}
 .ovl .pmodal .sec-label .hint{opacity:1;color:var(--ink-muted);font-style:normal;text-align:right;flex:0 1 auto;}
 .ovl .pmodal .ff-list .ck,
@@ -2287,7 +2306,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
 
   <!-- E. RENCANA & TES -->
   <div class="sec-label">E · Rencana &amp; Tes</div>
-  <div class="qline"><span class="q">Tes diminta:</span><label class="ck"><input type="checkbox"> Food Detective (IgG)</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck"><input type="checkbox"> Panel hormon</label>
+  <div class="qline"><span class="q">Tes diminta:</span><label class="ck"><input type="checkbox"> Food Detective (IgG)</label><label class="ck"><input type="checkbox"> Nutrigenomic</label>
     <span class="q" style="margin-left:14px;">Hasil tes dibahas di:</span><input class="ln" placeholder="kontrol ke-…"></div>
 
   
@@ -2720,6 +2739,9 @@ function initPmWizard(){
       var next=i<urut.length-1?('<button type="button" class="pri" onclick="pmGo(\''+p+'\','+urut[i+1]+')">'+_pmLabel(p,urut[i+1])+' &rsaquo;</button>')
                               :('<button type="button" class="pm-selesai" onclick="closeProg(\''+p+'\')">Selesai — tutup &amp; simpan</button>');
       nav.innerHTML=prev+next; wraps[n].appendChild(nav);
+      /* Hiperpigmentasi, Bagian 1: lembar kosong untuk diisi tulis tangan (uji coba di kertas) */
+      if(p==='melasma'&&i===0){ var ck=document.createElement('div'); ck.className='pk-bar';
+        ck.innerHTML='<button type="button" class="pk-btn" onclick="cetakBagianKosong(\''+p+'\','+n+')">Cetak lembar kosong bagian ini</button>'; wraps[n].insertBefore(ck,nav); }
     });
     pmGo(p, urut[0], true);
   });
@@ -2988,6 +3010,19 @@ function printProg(p){
   var o=document.getElementById('ovl_'+p); if(!o) return;
   o.classList.add('printme'); window.print();
   setTimeout(function(){o.classList.remove('printme');},600);
+}
+/* cetak SATU bagian form program sebagai lembar kosong (isian yang sudah ada di layar tidak ikut tercetak) */
+function cetakBagianKosong(p,n){
+  var o=document.getElementById('ovl_'+p); if(!o) return;
+  var part=o.querySelector('.pmpart[data-part="'+n+'"]'); if(!part) return;
+  var jd=document.createElement('div'); jd.className='pk-judul';
+  jd.innerHTML='<b>'+_hesc((typeof PLABEL==='object'&&PLABEL[p])||p)+' — '+_hesc(_pmLabel(p,n))+'</b><span>Lembar isi tangan</span>'+
+    '<div class="pk-id"><span>Nama: ____________________________</span><span>No. RM: ______________</span><span>Tanggal: ____ / ____ / ________</span><span>Dokter: ________________________</span></div>';
+  part.insertBefore(jd,part.firstChild);
+  o.classList.add('printme','pk-bagian','pk-kosong'); part.classList.add('pk-on');
+  var beres=function(){ o.classList.remove('printme','pk-bagian','pk-kosong'); part.classList.remove('pk-on'); if(jd.parentNode) jd.parentNode.removeChild(jd); window.removeEventListener('afterprint',beres); };
+  window.addEventListener('afterprint',beres); setTimeout(beres,60000);
+  window.print();
 }
 function printAll(){
   var on=activeProgs();
@@ -4229,11 +4264,11 @@ function initRxSaran(){
       tr.setAttribute('data-saran-ok','1');
       if(!ph[0]) return;
       var sr=document.createElement('tr'); sr.className='rx-saran';
-      sr.innerHTML='<td colspan="4"><span class="rs-l">Saran protokol</span><b>'+_esc(ph[0])+'</b>'+
-        ph.slice(1).filter(Boolean).map(function(x){ return ' · '+_esc(x); }).join('')+
+      /* masukan dokter (Des 2026): hanya NAMA obat yang ditawarkan — jadwal, cara pakai & durasi tidak baku, ditulis dokter sendiri */
+      sr.innerHTML='<td colspan="4"><span class="rs-l">Pilihan</span><b>'+_esc(ph[0])+'</b>'+
         '<button type="button" class="rs-pakai">Pakai</button></td>';
       sr.querySelector('.rs-pakai').onclick=function(){
-        ins.forEach(function(i,k){ if(ph[k]) i.value=ph[k]; i.dispatchEvent(new Event('input',{bubbles:true})); });
+        ins[0].value=ph[0]; ins[0].dispatchEvent(new Event('input',{bubbles:true}));
         ins[0].dispatchEvent(new Event('change',{bubbles:true}));
         try{ ins[1].focus(); }catch(e){}
       };

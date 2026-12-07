@@ -30,3 +30,6 @@ backup/
 
 # catatan akun uji lokal (PIN) — jangan pernah ikut repo
 AKUN-UJI-LOKAL.txt
+
+# catatan sinkron sumber form <-> www (lokal per PC, lihat tools/cek-sumber.js)
+.sumber-sinkron.json
