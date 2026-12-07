@@ -1294,12 +1294,12 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 #ovl_acne .ff-table .ff-lagi{display:flex;gap:6px;align-items:flex-start;margin:0 0 6px;}
 #ovl_acne .ff-table .ff-lagi .tx-extra{flex:1 1 auto;min-width:0;margin:0;}
 #ovl_acne .ff-table .ff-lagi .ff-hapus{flex:none;width:44px;height:44px;font:inherit;font-size:18px;line-height:1;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink-2,#3A3833);cursor:pointer;}
-@media print{ #ovl_acne .ff-table .ff-tambah, #ovl_acne .ff-table .ff-hapus{display:none !important;} }
+@media print{ #ovl_acne .ff-table .ff-tambah, #ovl_acne .ff-table .ff-hapus, #ovl_acne .ff-table .ff-pilih{display:none !important;} }
 #ovl_acne .ff-table .ff-buka::after{content:'▾';font-size:12px;color:var(--ink-muted,#6B675E);}
 #ovl_acne .ff-table .ff-buka[aria-expanded="true"]::after{content:'▴';}
 #ovl_acne .ff-table td .ff-list{display:flex !important;flex-wrap:wrap;margin-top:6px;}
-#ovl_acne .ff-table td:not(.ff-open) .ff-list label:not(:has(input:checked)){display:none !important;}   /* daftar tertutup: hanya yang sudah dipilih yang tampil */
-#ovl_acne .ff-table td:not(.ff-open) .ff-list:not(:has(input:checked)){display:none !important;}
+#ovl_acne .ff-table td:not(.ff-open) .ff-list{display:none !important;}   /* daftar tertutup; yang dipilih tampil sebagai baris .ff-pilih di atas tombol */
+#ovl_acne .ff-table .ff-pilih .ff-pt{flex:1 1 auto;min-width:0;min-height:44px;display:flex;align-items:center;padding:6px 12px;box-sizing:border-box;border:1px solid var(--sel-line,#8E4A33);background:var(--sel-bg,#F5EFE6);color:var(--ink,#1B1A18);font-size:14.5px;font-weight:560;overflow-wrap:anywhere;}
 @media print{ #ovl_acne .ff-table .ff-buka{display:none !important;} #ovl_acne .ff-table td .ff-list label{display:inline-flex !important;} #ovl_acne .ff-table td .ff-list{display:flex !important;} }
 /* ===== TINJAU sebelum sign-off (langkah 5) ===== */
 .tj-bar{display:grid;gap:10px;margin:0 0 14px;}
@@ -3473,6 +3473,19 @@ function syncFaktor(){
     tds[1].querySelectorAll('input[type=checkbox]').forEach(function(c){ if(c.checked) ada=true; });
     tds[1].querySelectorAll('.tx-extra').forEach(function(pt){ if((pt.value||'').trim()) ada=true; });
     tr.classList.toggle('tx-on', ada);
+    /* pilihan dari daftar -> baris sendiri, setelah yang diketik dokter dan sebelum tombol tambah */
+    [tds[1],tds[2]].forEach(function(td){
+      td.querySelectorAll('.ff-pilih').forEach(function(w){ w.parentNode.removeChild(w); });
+      var sebelum=td.querySelector('.ff-tambah')||td.querySelector('.ff-buka'); if(!sebelum) return;
+      td.querySelectorAll('.ff-list input[type=checkbox]:checked').forEach(function(c){
+        var lb=c.closest('label'), t=lb?lb.textContent.replace(/\s+/g,' ').trim():''; if(!t) return;
+        var w=document.createElement('div'); w.className='ff-lagi ff-pilih';
+        var sp=document.createElement('span'); sp.className='ff-pt'; sp.textContent=t;
+        var x=document.createElement('button'); x.type='button'; x.className='ff-hapus'; x.textContent='×'; x.setAttribute('aria-label','Hapus '+t);
+        x.onclick=function(){ c.checked=false; try{ c.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} syncFaktor(); if(typeof updateReq==='function') updateReq(); };
+        w.appendChild(sp); w.appendChild(x); td.insertBefore(w,sebelum);
+      });
+    });
     [tds[1],tds[2]].forEach(function(td){ var b=td.querySelector('.ff-buka'); if(!b) return;
       if(!b.getAttribute('data-l')) b.setAttribute('data-l',b.textContent);
       var n=td.querySelectorAll('.ff-list input[type=checkbox]:checked').length; b.textContent=b.getAttribute('data-l')+(n?(' · '+n+' dipilih'):''); });
@@ -3492,10 +3505,10 @@ function faktorTambah(b,nilai,diam){
 }
 /* jumlah kolom ketik tambahan per sel: [[pemicu,treatment] per baris] — untuk potret form & buka ulang */
 function _faktorJumlah(){
-  return [].map.call(document.querySelectorAll('#ovl_acne .ff-table tbody tr'),function(tr){ var td=tr.querySelectorAll('td'); return [td[1]?td[1].querySelectorAll('.ff-lagi').length:0, td[2]?td[2].querySelectorAll('.ff-lagi').length:0]; });
+  return [].map.call(document.querySelectorAll('#ovl_acne .ff-table tbody tr'),function(tr){ var td=tr.querySelectorAll('td'); return [td[1]?td[1].querySelectorAll('.ff-lagi:not(.ff-pilih)').length:0, td[2]?td[2].querySelectorAll('.ff-lagi:not(.ff-pilih)').length:0]; });
 }
 function _faktorPulih(jml){
-  document.querySelectorAll('#ovl_acne .ff-table .ff-lagi').forEach(function(w){ w.parentNode.removeChild(w); });
+  document.querySelectorAll('#ovl_acne .ff-table .ff-lagi:not(.ff-pilih)').forEach(function(w){ w.parentNode.removeChild(w); });
   [].forEach.call(document.querySelectorAll('#ovl_acne .ff-table tbody tr'),function(tr,r){ var td=tr.querySelectorAll('td'), j=(jml||[])[r]||[0,0];
     [1,2].forEach(function(c){ var b=td[c]&&td[c].querySelector('.ff-tambah'); for(var n=0;b&&n<(j[c-1]||0)&&n<20;n++) faktorTambah(b,'',true); }); });
 }
