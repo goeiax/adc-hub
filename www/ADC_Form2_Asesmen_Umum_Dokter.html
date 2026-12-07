@@ -1286,6 +1286,16 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 .mdlg-p{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin:0 0 12px;}
 .mdlg-p.warn{color:var(--accent-deep);font-weight:600;}
 .mdlg-p:empty{display:none;}
+/* ===== 4 FAKTOR (Des 2026): ketik dulu, daftar pilihan di balik tombol ===== */
+#ovl_acne .ff-table td .tx-extra{display:block !important;width:100%;box-sizing:border-box;margin:0 0 6px;}
+#ovl_acne .ff-table td .tx-hint{display:none !important;}
+#ovl_acne .ff-table .ff-buka{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:560;min-height:44px;padding:0 14px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;}
+#ovl_acne .ff-table .ff-buka::after{content:'▾';font-size:12px;color:var(--ink-muted,#6B675E);}
+#ovl_acne .ff-table .ff-buka[aria-expanded="true"]::after{content:'▴';}
+#ovl_acne .ff-table td .ff-list{display:flex !important;flex-wrap:wrap;margin-top:6px;}
+#ovl_acne .ff-table td:not(.ff-open) .ff-list label:not(:has(input:checked)){display:none !important;}   /* daftar tertutup: hanya yang sudah dipilih yang tampil */
+#ovl_acne .ff-table td:not(.ff-open) .ff-list:not(:has(input:checked)){display:none !important;}
+@media print{ #ovl_acne .ff-table .ff-buka{display:none !important;} #ovl_acne .ff-table td .ff-list label{display:inline-flex !important;} #ovl_acne .ff-table td .ff-list{display:flex !important;} }
 /* ===== TINJAU sebelum sign-off (langkah 5) ===== */
 .tj-bar{display:grid;gap:10px;margin:0 0 14px;}
 .tj-kurang,.tj-ok,.tj-ubah{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-box,8px);background:var(--surface);font-size:14px;}
@@ -2232,32 +2242,32 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   <!-- C. 4 FAKTOR -->
   <div class="sec-label">C · Penilaian 4 Faktor → Treatment ADC <span class="hint">centang pemicu yang ada &amp; treatment dipilih</span></div>
   <table class="ff-table">
-    <thead><tr><th style="width:20%">Faktor</th><th style="width:32%">Pemicu (centang yang ada)</th><th style="width:48%">Treatment ADC (centang yang dipilih)</th></tr></thead>
+    <thead><tr><th style="width:20%">Faktor</th><th style="width:32%">Pemicu</th><th style="width:48%">Treatment ADC</th></tr></thead>
     <tbody>
       <tr>
         <td class="ff-fac"><span class="ff-badge f1">1</span>Sebum berlebih</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Kulit berminyak</label><label class="ck"><input type="checkbox"> Tanda hormonal</label><label class="ck"><input type="checkbox"> Diet tinggi GI (gula/karbo)</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> Microneedling RF</label><label class="ck"><input type="checkbox"> Metabolic Health</label><label class="ck"><input type="checkbox"> PCOS-Promi</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck ff-rx"><input type="checkbox"> Rx isotretinoin / spironolactone / pil KB</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Kulit berminyak</label><label class="ck"><input type="checkbox"> Tanda hormonal</label><label class="ck"><input type="checkbox"> Diet tinggi GI (gula/karbo)</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> Microneedling RF</label><label class="ck"><input type="checkbox"> Metabolic Health</label><label class="ck"><input type="checkbox"> PCOS-Promi</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck ff-rx"><input type="checkbox"> Rx isotretinoin / spironolactone / pil KB</label></div></td>
       </tr>
       <tr>
         <td class="ff-fac"><span class="ff-badge f2">2</span>Pori tersumbat</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Komedo</label><label class="ck"><input type="checkbox"> Pori tersumbat</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> Deep Pore Cleansing (ekstraksi forceps)</label><label class="ck"><input type="checkbox"> Glow Peel</label><label class="ck"><input type="checkbox"> Dermapen 4</label><label class="ck ff-rx"><input type="checkbox"> Rx retinoid / azelaic</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Komedo</label><label class="ck"><input type="checkbox"> Pori tersumbat</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> Deep Pore Cleansing (ekstraksi forceps)</label><label class="ck"><input type="checkbox"> Glow Peel</label><label class="ck"><input type="checkbox"> Dermapen 4</label><label class="ck ff-rx"><input type="checkbox"> Rx retinoid / azelaic</label></div></td>
       </tr>
       <tr>
         <td class="ff-fac"><span class="ff-badge f3">3</span>Bakteri tidak seimbang</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Lesi inflamasi</label><label class="ck"><input type="checkbox"> Pustul</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> Deep Pore Combo (IPL)</label><label class="ck ff-rx"><input type="checkbox"> Home: BPO + cuci muka lembut</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Lesi inflamasi</label><label class="ck"><input type="checkbox"> Pustul</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> Deep Pore Combo (IPL)</label><label class="ck ff-rx"><input type="checkbox"> Home: BPO + cuci muka lembut</label></div></td>
       </tr>
       <tr>
         <td class="ff-fac"><span class="ff-badge f4">4</span>Imunitas / usus</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Keluhan pencernaan</label><label class="ck"><input type="checkbox"> Sensitivitas makanan</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> Food Detective (IgG)</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck"><input type="checkbox"> Metabolic Health</label><label class="ck"><input type="checkbox"> Suplemen maintenance</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Keluhan pencernaan</label><label class="ck"><input type="checkbox"> Sensitivitas makanan</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> Food Detective (IgG)</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck"><input type="checkbox"> Metabolic Health</label><label class="ck"><input type="checkbox"> Suplemen maintenance</label></div></td>
       </tr>
       <tr>
         <td class="ff-fac"><span class="ff-badge fp">PIH</span>Bekas</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Merah (PIE)</label><label class="ck"><input type="checkbox"> Gelap (PIH)</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> PicoSure Pro</label><label class="ck"><input type="checkbox"> Dermapen 4 + serum TXA</label><label class="ck"><input type="checkbox"> Excel-V</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Merah (PIE)</label><label class="ck"><input type="checkbox"> Gelap (PIH)</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> PicoSure Pro</label><label class="ck"><input type="checkbox"> Dermapen 4 + serum TXA</label><label class="ck"><input type="checkbox"> Excel-V</label></div></td>
       </tr>
     </tbody>
   </table>
@@ -3447,19 +3457,26 @@ function _hv(id){var e=document.getElementById(id);return e?(e.value||'').trim()
    Sebelumnya D3 bisa diketik sendiri -> handoff berpotensi kontradiktif. */
 var RXSEL={acne:'#ovl_acne .rx-table tbody tr', melasma:'#ovl_melasma .rx-table tbody tr',
            hair:'#ovl_hair #hr_rxTable tbody tr'};
-/* Buka kolom treatment hanya untuk faktor yang pemicunya dicentang. */
+/* 4 faktor: baris ditandai aktif bila pemicunya diketik atau dicentang. Kolom treatment selalu terbuka
+   (dokter boleh menulis treatment lebih dulu); tombol daftar memuat jumlah pilihan. */
 function syncFaktor(){
   var root=document.getElementById('ovl_acne'); if(!root) return;
   root.querySelectorAll('.ff-table tbody tr').forEach(function(tr){
     var tds=tr.querySelectorAll('td'); if(tds.length<3) return;
-    var ada=false;
+    var ada=false, pt=tds[1].querySelector('.tx-extra');
     tds[1].querySelectorAll('input[type=checkbox]').forEach(function(c){ if(c.checked) ada=true; });
+    if(pt&&(pt.value||'').trim()) ada=true;
     tr.classList.toggle('tx-on', ada);
-    if(!ada){
-      tds[2].querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked=false; });
-      var ex=tr.querySelector('.tx-extra'); if(ex) ex.value='';
-    }
+    [tds[1],tds[2]].forEach(function(td){ var b=td.querySelector('.ff-buka'); if(!b) return;
+      if(!b.getAttribute('data-l')) b.setAttribute('data-l',b.textContent);
+      var n=td.querySelectorAll('.ff-list input[type=checkbox]:checked').length; b.textContent=b.getAttribute('data-l')+(n?(' · '+n+' dipilih'):''); });
   });
+}
+/* buka / tutup daftar pilihan sebuah sel 4 faktor */
+function faktorBuka(b){
+  var td=b.closest('td'); if(!td) return; var buka=!td.classList.contains('ff-open');
+  td.classList.toggle('ff-open',buka); b.setAttribute('aria-expanded',buka?'true':'false');
+  if(buka){ var f=td.querySelector('.ff-list input'); if(f){ try{ f.focus(); }catch(e){} } }
 }
 function collectRx(){
   var out=[];
@@ -3597,9 +3614,10 @@ function _faktorExtra(root){
   var out=[];
   root.querySelectorAll('tr').forEach(function(tr){
     var fk=tr.querySelector('td.ff-fac, td.fk'); if(!fk) return;
-    var ex=tr.querySelector('.tx-extra'); if(!ex) return;
-    var v=(ex.value||'').trim(); if(!v) return;
-    out.push('Faktor "'+_faktorNama(fk)+'" — treatment tambahan: '+v);
+    tr.querySelectorAll('.tx-extra').forEach(function(ex){
+      var v=(ex.value||'').trim(); if(!v) return;
+      out.push('Faktor "'+_faktorNama(fk)+'" — '+(ex.classList.contains('ff-pemicu')?'pemicu':'treatment tambahan')+': '+v);   /* pemicu yang diketik dokter / treatment di luar daftar */
+    });
   });
   return out;
 }
@@ -3666,7 +3684,7 @@ function _progDetail(){
         return; }
       catat('isi',key?key.replace(/\s+/g,' ').replace(/[:\s]+$/,'').trim():'Catatan',v);
     });
-    _faktorExtra(root).forEach(function(x){ isian.push(x); catat('isi','Treatment tambahan',x.replace(/^Faktor\s+/,'').replace(' — treatment tambahan:',':')); });
+    _faktorExtra(root).forEach(function(x){ isian.push(x); catat('isi',/ — pemicu: /.test(x)?'Pemicu (diketik)':'Treatment tambahan',x.replace(/^Faktor\s+/,'').replace(/ — (pemicu|treatment tambahan):/,':')); });
     out[p]={program:PLABEL[p], tahap:(window._stage&&window._stage[p])||'', isian:isian, rinci:rinci};
     if(typeof _susunData==='function'){ var _su=_susunData(p); if(_su.length) out[p].susunan=_su; }   /* rencana per tahap yang disusun dokter */
     /* IGA: nilai hari ini + baseline yang dibawa terus dari kunjungan pertama,
@@ -5540,12 +5558,13 @@ function _psProgram(p){
   root.querySelectorAll('.ff-table tbody tr').forEach(function(tr){
     var td=tr.querySelectorAll('td'); if(td.length<3) return;
     var pem=[].map.call(td[1].querySelectorAll('input:checked'),_psLab).filter(Boolean);
+    var pk=td[1].querySelector('.tx-extra'); if(pk&&(pk.value||'').trim()) pem.unshift(pk.value.trim());   /* pemicu yang diketik dokter */
     if(pem.length) g.penyebab.push(_faktorNama(td[0])+': '+pem.map(_psKecil).join(', '));
     [].forEach.call(td[2].querySelectorAll('input[type=checkbox]:checked'),function(c){ var t=_psLab(c); if(t) g.klinik.push(t); });
   });
   root.querySelectorAll('.stage-block.show input[type=checkbox]:checked, .blk.show input[type=checkbox]:checked').forEach(function(c){
     if(c.closest('.ff-table')) return; var t=_psLab(c); if(t) g.klinik.push(t); });
-  _faktorExtra(root).forEach(function(x){ g.klinik.push(x.replace(/^Faktor "([^"]*)" — treatment tambahan: /,'$1: ')); });
+  _faktorExtra(root).forEach(function(x){ if(/ — treatment tambahan: /.test(x)) g.klinik.push(x.replace(/^Faktor "([^"]*)" — treatment tambahan: /,'$1: ')); });
   root.querySelectorAll('label.consent-item input:checked').forEach(function(c){ var t=_psLab(c); if(t) g.edukasi.push(t); });
   root.querySelectorAll('.sec').forEach(function(sec){
     var hd=sec.querySelector('.sech'); if(!hd||!/Edukasi/i.test(hd.textContent)) return;
