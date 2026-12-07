@@ -1286,47 +1286,58 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 .mdlg-p{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin:0 0 12px;}
 .mdlg-p.warn{color:var(--accent-deep);font-weight:600;}
 .mdlg-p:empty{display:none;}
+/* ===== TINJAU sebelum sign-off (langkah 5) ===== */
+.tj-bar{display:grid;gap:10px;margin:0 0 14px;}
+.tj-kurang,.tj-ok,.tj-ubah{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-box,8px);background:var(--surface);font-size:14px;}
+.tj-kurang{border-color:var(--accent-deep);background:var(--blush,#FCF4F0);}
+.tj-kurang b{margin-right:4px;color:var(--accent-deep);}
+.tj-ok{color:var(--green-text,#5F6C50);font-weight:600;}
+.tj-ubah span{font-size:12.5px;font-weight:600;color:var(--ink-muted);margin-right:2px;}
+.tj-bar button{font:inherit;font-size:13.5px;font-weight:560;min-height:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;}
+.tj-kurang button{border-color:var(--accent-deep);color:var(--accent-deep);}
+.tj-bar button:hover{background:var(--surface-quiet);}
+.tinjau{border:1px solid var(--line-strong);border-radius:var(--r-card,14px);background:var(--surface);padding:16px 18px;margin:0 0 26px;}
 /* ===== Asesmen dokter sebelumnya (kontrol) — fakta ringkas di atas, lalu daftar label | isi dengan kolom label tetap ===== */
-#prev_body .pv-k{display:block;font-size:12.5px;font-weight:500;line-height:1.35;color:var(--ink-muted);}
-#prev_body .pv-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 22px;padding:2px 12px 12px;border-bottom:1px solid var(--line-strong);}
-#prev_body .pv-mv{display:block;font-size:16px;font-weight:600;line-height:1.3;color:var(--ink);margin-top:1px;overflow-wrap:anywhere;}
-#prev_body .pv-alg{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;align-items:baseline;margin:12px 0 2px;padding:9px 12px;background:var(--blush,#FCF4F0);border:1px solid var(--accent-deep,#8E4A33);border-radius:var(--r-box,8px);}
-#prev_body .pv-alg .pv-k{color:var(--accent-deep,#8E4A33);font-weight:600;}
-#prev_body .pv-alg .pv-v{font-weight:600;}
-#prev_body .pv-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--line);}
-#prev_body .pv-row:last-child{border-bottom:none;}
-#prev_body .pv-v{font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;}
-#prev_body .pv-dx{font-weight:600;font-size:16px;}
-#prev_body .pv-row:has(.pv-temuan){grid-template-columns:1fr;gap:8px;}   /* temuan program memakai lebar penuh */
-#prev_body .pv-temuan{display:grid;gap:12px;min-width:0;}
-#prev_body .pv-prog{border:1px solid var(--line-strong);border-radius:var(--r-box,8px);background:var(--surface);padding:12px 14px 13px;min-width:0;}
-#prev_body .pv-pt{font-size:15px;font-weight:700;color:var(--ink);padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--line);}
-#prev_body .pv-qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 22px;}
-#prev_body .pv-qa > div{min-width:0;}
-#prev_body .pv-a{display:block;font-size:15px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;}
-#prev_body .pv-sub{font-size:12.5px;font-weight:600;color:var(--ink-muted);margin:13px 0 6px;}
+:is(#prev_body,#tinjau) .pv-k{display:block;font-size:12.5px;font-weight:500;line-height:1.35;color:var(--ink-muted);}
+:is(#prev_body,#tinjau) .pv-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 22px;padding:2px 12px 12px;border-bottom:1px solid var(--line-strong);}
+:is(#prev_body,#tinjau) .pv-mv{display:block;font-size:16px;font-weight:600;line-height:1.3;color:var(--ink);margin-top:1px;overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-alg{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;align-items:baseline;margin:12px 0 2px;padding:9px 12px;background:var(--blush,#FCF4F0);border:1px solid var(--accent-deep,#8E4A33);border-radius:var(--r-box,8px);}
+:is(#prev_body,#tinjau) .pv-alg .pv-k{color:var(--accent-deep,#8E4A33);font-weight:600;}
+:is(#prev_body,#tinjau) .pv-alg .pv-v{font-weight:600;}
+:is(#prev_body,#tinjau) .pv-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--line);}
+:is(#prev_body,#tinjau) .pv-row:last-child{border-bottom:none;}
+:is(#prev_body,#tinjau) .pv-v{font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-dx{font-weight:600;font-size:16px;}
+:is(#prev_body,#tinjau) .pv-row:has(.pv-temuan){grid-template-columns:1fr;gap:8px;}   /* temuan program memakai lebar penuh */
+:is(#prev_body,#tinjau) .pv-temuan{display:grid;gap:12px;min-width:0;}
+:is(#prev_body,#tinjau) .pv-prog{border:1px solid var(--line-strong);border-radius:var(--r-box,8px);background:var(--surface);padding:12px 14px 13px;min-width:0;}
+:is(#prev_body,#tinjau) .pv-pt{font-size:15px;font-weight:700;color:var(--ink);padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--line);}
+:is(#prev_body,#tinjau) .pv-qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 22px;}
+:is(#prev_body,#tinjau) .pv-qa > div{min-width:0;}
+:is(#prev_body,#tinjau) .pv-a{display:block;font-size:15px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-sub{font-size:12.5px;font-weight:600;color:var(--ink-muted);margin:13px 0 6px;}
 /* tiap pertanyaan centang: pertanyaan di kiri, pilihan yang dicentang di kanan */
-#prev_body .pv-cg{margin-top:12px;border-top:1px solid var(--line);}
-#prev_body .pv-prog > .pv-pt + .pv-cg{margin-top:0;border-top:none;}
-#prev_body .pv-cr{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 16px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);}
-#prev_body .pv-cr.pv-polos{grid-template-columns:1fr;}
-#prev_body .pv-cr:last-child{border-bottom:none;padding-bottom:0;}
-#prev_body .pv-cr > .pv-k{padding-top:5px;color:var(--ink-2);font-weight:600;}
-@media (max-width:640px){ #prev_body .pv-cr{grid-template-columns:1fr;} #prev_body .pv-cr > .pv-k{padding-top:0;} }
-#prev_body .pv-prog > .pv-sub:first-of-type:nth-child(2){margin-top:0;}
-#prev_body .pv-ck{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
-#prev_body .pv-ck li{font-size:13.5px;line-height:1.3;color:var(--ink);background:var(--surface-quiet);border:1px solid var(--line);border-radius:4px;padding:4px 9px;overflow-wrap:anywhere;}
-#prev_body .pv-ln{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
-#prev_body .pv-ln li{font-size:15px;line-height:1.4;}
-#prev_body .pv-ln b{display:block;font-weight:600;overflow-wrap:anywhere;} #prev_body .pv-ln span{display:block;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;}
-#prev_body .pv-rx{list-style:none;margin:0;padding:0;counter-reset:pvrx;}
-#prev_body .pv-rx li{position:relative;padding:0 0 7px 26px;font-size:15px;line-height:1.4;counter-increment:pvrx;}
-#prev_body .pv-rx li:last-child{padding-bottom:0;}
-#prev_body .pv-rx li::before{content:counter(pvrx);position:absolute;left:0;top:1px;width:19px;font-size:12.5px;font-weight:600;color:var(--ink-muted);text-align:right;}
-#prev_body .pv-rx b{display:block;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
-#prev_body .pv-rx span{display:block;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;}
-#prev_body .pv-src{margin-top:8px;padding:0 12px;font-size:13px;color:var(--ink-muted);font-style:italic;}
-@media (max-width:640px){ #prev_body .pv-row,#prev_body .pv-alg{grid-template-columns:1fr;gap:2px;} .handoff .hh{flex-wrap:wrap;row-gap:2px;} .handoff .hh .s{flex-basis:100%;letter-spacing:.04em;} }
+:is(#prev_body,#tinjau) .pv-cg{margin-top:12px;border-top:1px solid var(--line);}
+:is(#prev_body,#tinjau) .pv-prog > .pv-pt + .pv-cg{margin-top:0;border-top:none;}
+:is(#prev_body,#tinjau) .pv-cr{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 16px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);}
+:is(#prev_body,#tinjau) .pv-cr.pv-polos{grid-template-columns:1fr;}
+:is(#prev_body,#tinjau) .pv-cr:last-child{border-bottom:none;padding-bottom:0;}
+:is(#prev_body,#tinjau) .pv-cr > .pv-k{padding-top:5px;color:var(--ink-2);font-weight:600;}
+@media (max-width:640px){ :is(#prev_body,#tinjau) .pv-cr{grid-template-columns:1fr;} :is(#prev_body,#tinjau) .pv-cr > .pv-k{padding-top:0;} }
+:is(#prev_body,#tinjau) .pv-prog > .pv-sub:first-of-type:nth-child(2){margin-top:0;}
+:is(#prev_body,#tinjau) .pv-ck{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
+:is(#prev_body,#tinjau) .pv-ck li{font-size:13.5px;line-height:1.3;color:var(--ink);background:var(--surface-quiet);border:1px solid var(--line);border-radius:4px;padding:4px 9px;overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-ln{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+:is(#prev_body,#tinjau) .pv-ln li{font-size:15px;line-height:1.4;}
+:is(#prev_body,#tinjau) .pv-ln b{display:block;font-weight:600;overflow-wrap:anywhere;} :is(#prev_body,#tinjau) .pv-ln span{display:block;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-rx{list-style:none;margin:0;padding:0;counter-reset:pvrx;}
+:is(#prev_body,#tinjau) .pv-rx li{position:relative;padding:0 0 7px 26px;font-size:15px;line-height:1.4;counter-increment:pvrx;}
+:is(#prev_body,#tinjau) .pv-rx li:last-child{padding-bottom:0;}
+:is(#prev_body,#tinjau) .pv-rx li::before{content:counter(pvrx);position:absolute;left:0;top:1px;width:19px;font-size:12.5px;font-weight:600;color:var(--ink-muted);text-align:right;}
+:is(#prev_body,#tinjau) .pv-rx b{display:block;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-rx span{display:block;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-src{margin-top:8px;padding:0 12px;font-size:13px;color:var(--ink-muted);font-style:italic;}
+@media (max-width:640px){ :is(#prev_body,#tinjau) .pv-row,:is(#prev_body,#tinjau) .pv-alg{grid-template-columns:1fr;gap:2px;} .handoff .hh{flex-wrap:wrap;row-gap:2px;} .handoff .hh .s{flex-basis:100%;letter-spacing:.04em;} }
 .step > .sec[tabindex="-1"]:focus{outline:none;}   /* judul langkah menerima fokus terprogram; cincin fokus tetap untuk kontrol sungguhan */
 .mdlg-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .mdlg-sp{flex:1;}
@@ -2054,7 +2065,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
           <option value="49">7–8 minggu</option>
         </select>
       </div>
-      <div class="f s3"><label class="lab" for="d5_start">Tanggal mulai program<span class="req">wajib</span></label><input class="in" type="date" id="d5_start" onchange="gateSched()"></div>
+      <div class="f s3"><label class="lab" for="d5_start">Tanggal mulai program <span class="opt">kosong = tanggal kunjungan</span></label><input class="in" type="date" id="d5_start" onchange="gateSched()"></div>
       <div class="f s3"><label class="lab" for="d5_months">Durasi (bulan)</label><input class="in" type="number" id="d5_months" value="3" min="1" max="12"></div>
       <div class="f w2 s3"><label class="lab" for="d5_ctrl">Instruksi kontrol (untuk pasien)</label><input class="in" id="d5_ctrl" placeholder="terisi otomatis dari pilihan di kiri — boleh diubah"></div>
     </div>
@@ -2075,6 +2086,10 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
 
   <div class="stepnav no-print"><button type="button" class="nb" onclick="goStep(2)">&lsaquo; Kembali</button><button type="button" class="nb nb-p" onclick="goStep(4)">Lanjut &rsaquo;</button></div></section>
   <section class="step" data-step="4">
+  <!-- TINJAU: seluruh asesmen hari ini, baca-saja, sebelum dokter sign-off -->
+  <div class="sec"><span class="n">T</span>Tinjau sebelum sign-off</div>
+  <div class="tj-bar no-print" id="tinjau_bar"></div>
+  <div class="tinjau no-print" id="tinjau"></div>
   <!-- D6 -->
   
   <div class="sec"><span class="n">D6</span>Catatan dokter &amp; pantangan</div>
@@ -2083,7 +2098,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
     <div class="f w2 s5"><label class="lab" for="d6_hindari">Yang harus dihindari</label><input class="in" id="d6_hindari" placeholder="mis. jangan hentikan obat sendiri, hindari matahari langsung"></div>
   </div>
   
-  <div class="sec"><span class="n">D7</span>Sign-off &amp; penerbitan handoff</div>
+  <div class="sec"><span class="n">D7</span>Sign-off dokter</div>
   <div class="zone dr">
     <div class="flag" style="border-color:var(--accent-deep);flex-wrap:wrap;gap:8px 12px">
       <span class="badge" style="background:var(--accent-deep)">Sign-off dokter</span><span class="req">wajib</span>
@@ -2128,7 +2143,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   <!-- Ringkasan serah terima: perawat melihat status dokter (tanda tangan, wajib, program, resep, ritme) tanpa membuka langkah dokter -->
   <div class="serah-now" id="serah_now" aria-live="polite"></div>
   <div class="serah" id="serah_ringkas"></div>
-  <div id="sched_lock" class="lockmsg" role="status">Terkunci — <b>ritme kontrol</b> dan <b>tanggal mulai</b> belum diisi dokter. <button type="button" class="lnk" onclick="goTo('d5_iv')">Isi di langkah 4 &rsaquo;</button></div>
+  <div id="sched_lock" class="lockmsg" role="status">Terkunci — <b>ritme kontrol</b> belum diisi dokter. <button type="button" class="lnk" onclick="goTo('d5_iv')">Isi di langkah 4 &rsaquo;</button></div>
   <div class="zone nr lock" id="sched_zone" inert aria-disabled="true" aria-describedby="sched_lock">
     <div class="row">
       <div class="f s3"><label class="lab" for="d5_next">Kunjungan berikutnya</label><input class="in" type="date" id="d5_next"></div>
@@ -3229,7 +3244,7 @@ function printAll(){
 var IVTEXT={'14':'2 minggu','21':'3 minggu','28':'4 minggu','35':'5 minggu','42':'6 minggu','49':'7-8 minggu'};
 function gateSched(){
   var iv=_v('d5_iv'), st=_v('d5_start');
-  var ok=!!(iv&&st);
+  var ok=!!iv;   /* dokter cukup menentukan RITME; tanggal mulai boleh kosong (= tanggal kunjungan, diatur perawat / CR) */
   var z=document.getElementById('sched_zone'), l=document.getElementById('sched_lock');
   if(z){ z.classList.toggle('lock',!ok);
     /* terkunci untuk SEMUA cara masuk: inert (mouse, keyboard, pembaca layar) + cadangan tabindex untuk browser tanpa inert */
@@ -3262,7 +3277,8 @@ var PMSG={
 };
 function buildSchedule(){
   var iv=parseInt(_v('d5_iv'),10), st=_v('d5_start'), months=parseInt(_v('d5_months')||'3',10);
-  if(!iv||!st) return null;
+  if(!iv) return null;
+  if(!st){ st=_v('tgl')||new Date().toISOString().split('T')[0]; var ds=document.getElementById('d5_start'); if(ds) ds.value=st; }   /* tanggal mulai kosong -> tanggal kunjungan */
   var on=activeProgs(); if(!on.length) on=['acne'];
   var lead=on[0], start=new Date(st+'T00:00:00'), total=months*30, rows=[];
   function push(off,jenis,msg){rows.push({off:off,date:_addD(start,off),jenis:jenis,msg:msg});}
@@ -3282,7 +3298,7 @@ function buildSchedule(){
 }
 function generateSchedule(){
   var rows=buildSchedule(), tb=document.getElementById('schedBody');
-  if(!rows){ tb.innerHTML='<tr><td colspan="4" style="color:var(--ink)">Dokter belum mengisi ritme kontrol / tanggal mulai di langkah 4 (Resep, ritme & rencana).</td></tr>'; return; }
+  if(!rows){ tb.innerHTML='<tr><td colspan="4" style="color:var(--ink)">Dokter belum mengisi ritme kontrol di langkah 4 (Resep, ritme & rencana).</td></tr>'; return; }
   window._schedRows=rows;
   tb.innerHTML=rows.map(function(r){
     return '<tr><td>H+'+r.off+'</td><td>'+_fmtD(r.date)+'</td><td>'+r.jenis+'</td><td>'+r.msg+'</td></tr>';
@@ -4159,24 +4175,26 @@ function _pvTemuan(v,tanpaRx){
     var pk=''; if(m&&typeof PLABEL==='object') Object.keys(PLABEL).forEach(function(k){ if(PLABEL[k]===m[1]) pk=k; });
     return _pvProgHTML(jd, isi?isi.split(' · '):[], null, pk); }).join('');
 }
-function renderPrev(h,baru){
-  var box=document.getElementById('prev_box'), body=document.getElementById('prev_body');
-  if(!box||!body) return;
+/* isi sebuah asesmen (handoff) sebagai HTML baca-saja. Dipakai "Asesmen dokter sebelumnya" DAN panel Tinjau di langkah 5
+   (opsi.tinjau: asesmen HARI INI — tanpa riwayat & tanpa catatan sumber). */
+function _pvHTML(h,baru,opsi){
+  opsi=opsi||{};
   var a=h.asesmen||{}, E=_hesc;
   var tgl=a.tanggal?((typeof _tglID==='function'&&_tglID(a.tanggal))||a.tanggal):'';
   /* fakta singkat: sebaris di atas */
   var meta=[['Kunjungan ke-',h.kunjungan_ke],['Tanggal asesmen',tgl],['Dokter pemeriksa',a.dokter],['Program',a.program]].filter(function(r){return r[1];});
+  if(opsi.tinjau){ var ps=h.pasien||{}, siapa=[ps.nama, ps.rm?('RM '+ps.rm):''].filter(Boolean).join(' · '); meta.unshift(['Pasien', siapa||'(belum diisi)']); }   /* tinjauan: sebut pasiennya dulu */
   var alergi=a.alergi || (a.alergi_nihil?'Nihil (dikonfirmasi)':'');
   var resep=(a.resep||[]).filter(function(r){ return r&&(r.obat||r.jadwal||r.cara||r.durasi); });
   var teks=function(v){ return '<span class="pv-v">'+E(v)+'</span>'; };
   var rows=[['Diagnosis',a.diagnosis,'dx'],['Catatan dokter (diagnosis)',a.diagnosis_catatan],['Derajat (IGA)',a.derajat],['Catatan klinis',a.hasil],
-    ['Resep saat itu',resep.length?('<ol class="pv-rx">'+resep.map(function(r){ var d=[r.jadwal,r.cara,r.durasi].filter(Boolean).join(' · ');
+    [opsi.tinjau?'Resep hari ini':'Resep saat itu',resep.length?('<ol class="pv-rx">'+resep.map(function(r){ var d=[r.jadwal,r.cara,r.durasi].filter(Boolean).join(' · ');
         return '<li><b>'+E(r.obat||'—')+'</b>'+(d?('<span>'+E(d)+'</span>'):'')+'</li>'; }).join('')+'</ol>'):'','html'],
     ['Rencana & timeline',a.rencana],['Instruksi kontrol',a.instruksi_kontrol],
     ['Remarks',a.remarks],['Yang harus dihindari',a.hindari],['Kunjungan berikutnya',a.kunjungan_berikutnya?((typeof _tglID==='function'&&_tglID(a.kunjungan_berikutnya))||a.kunjungan_berikutnya):''],
     ['Temuan form program',(h.program_detail&&Object.keys(h.program_detail).length)?h.program_detail:'','prog',resep.length>0]
   ].filter(function(r){return r[1];});
-  (h.riwayat||[]).slice().reverse().forEach(function(v){
+  if(!opsi.tinjau) (h.riwayat||[]).slice().reverse().forEach(function(v){
     if(v.temuan_program) rows.push(['Temuan kunjungan ke-'+(v.kunjungan_ke||'?'), v.temuan_program,'prog']);
   });
   var isi=function(r){
@@ -4184,12 +4202,33 @@ function renderPrev(h,baru){
     if(r[2]==='prog'){ var html=_pvTemuan(r[1], !!r[3]); if(!html) return ''; return '<div class="pv-temuan">'+html+'</div>'; }
     return '<span class="pv-v'+(r[2]==='dx'?' pv-dx':'')+'">'+E(r[1])+'</span>';
   };
-  body.innerHTML =
-    (meta.length?('<div class="pv-meta">'+meta.map(function(r){ return '<div><span class="pv-k">'+E(r[0])+'</span><span class="pv-mv">'+E(r[1])+'</span></div>'; }).join('')+'</div>'):'')+
+  return (meta.length?('<div class="pv-meta">'+meta.map(function(r){ return '<div><span class="pv-k">'+E(r[0])+'</span><span class="pv-mv">'+E(r[1])+'</span></div>'; }).join('')+'</div>'):'')+
     (alergi?('<div class="pv-alg"><span class="pv-k">Alergi / kontraindikasi</span><span class="pv-v">'+E(alergi)+'</span></div>'):'')+
     '<div class="pv-list">'+rows.map(function(r){ var dalam=isi(r); if(r[2]==='prog'&&!dalam) return ''; return '<div class="pv-row"><span class="pv-k">'+E(r[0])+'</span>'+dalam+'</div>'; }).join('')+'</div>'+
-    '<div class="pv-src">'+(baru?'Baru diterbitkan dari asesmen di halaman ini.':'Dimuat dari berkas handoff kunjungan sebelumnya.')+'</div>';
+    (opsi.tinjau?'':('<div class="pv-src">'+(baru?'Baru diterbitkan dari asesmen di halaman ini.':'Dimuat dari berkas handoff kunjungan sebelumnya.')+'</div>'));
+}
+function renderPrev(h,baru){
+  var box=document.getElementById('prev_box'), body=document.getElementById('prev_body');
+  if(!box||!body) return;
+  body.innerHTML=_pvHTML(h,baru);
   box.style.display='block';
+}
+/* ===== TINJAU (langkah 5): dokter membaca ulang seluruh asesmen sebelum sign-off ===== */
+function renderTinjau(){
+  var el=document.getElementById('tinjau'), bar=document.getElementById('tinjau_bar'); if(!el) return;
+  var h; try{ h=buildHandoff(); }catch(e){ el.innerHTML='<div class="pv-src">Tinjauan belum bisa disusun.</div>'; return; }
+  var kurang=(typeof reqStatus==='function')?reqStatus().filter(function(x){ return !x.ok && x.go!=='d8_signoff'; }):[];
+  var kontrol=document.body.classList.contains('mode-kontrol');
+  var ubah=[['Identitas & alergi',0],['Pemeriksaan & diagnosis',1]].concat(kontrol?[]:[['Program & tahap',2]]).concat([['Resep, ritme & rencana',3]]);
+  if(bar){
+    bar.innerHTML=(kurang.length?('<div class="tj-kurang" role="status"><b>'+kurang.length+' butir wajib belum lengkap</b>'+
+        kurang.map(function(x){ return '<button type="button" data-go="'+_hesc(x.go)+'">'+_hesc(x.label)+'</button>'; }).join('')+'</div>')
+      :'<div class="tj-ok" role="status">Semua butir wajib terisi.</div>')+
+      '<div class="tj-ubah"><span>Ubah</span>'+ubah.map(function(x){ return '<button type="button" data-step="'+x[1]+'">'+_hesc(x[0])+'</button>'; }).join('')+'</div>';
+    bar.querySelectorAll('button[data-go]').forEach(function(b){ b.onclick=function(){ goTo(b.getAttribute('data-go')); }; });
+    bar.querySelectorAll('button[data-step]').forEach(function(b){ b.onclick=function(){ goStep(+b.getAttribute('data-step')); }; });
+  }
+  el.innerHTML=_pvHTML(h,null,{tinjau:true});
 }
 /* Metrik wajib per program — aturan yang sama dipakai di seluruh dokumen SOP.
    Sebelum merge, guard ini ada di masing-masing form program; jangan sampai hilang lagi. */
@@ -4247,7 +4286,7 @@ function reqStatus(){
     out.push({label:'Program dipilih',   ok:activeProgs().length>0,          go:'pb_acne'});
     metricStatus().forEach(function(m){ out.push(m); });
   }
-  out.push({label:'Ritme kontrol', ok:!!(_v('d5_iv')&&_v('d5_start')), go:'d5_iv'});
+  out.push({label:'Ritme kontrol', ok:!!_v('d5_iv'), go:'d5_iv'});
   /* bila hub hidup & minta pengguna: yang dihitung adalah tanda tangan PIN, bukan kotak centang */
   out.push({label:'Sign-off dokter', ok:(_hubOn&&window._hubLoginReq&&!window._ttdTakBisa)?!!window._ttd:_ck('d8_signoff'), go:'d8_signoff'});
   return out;
@@ -4673,7 +4712,7 @@ function issueHandoff(){
   var w=[];
   if(!_ck('d8_signoff')) w.push('Dokter belum menandai "Asesmen selesai" (langkah 5 · Sign-off dokter) — handoff berisi diagnosis, resep & rencana.');
   metricWarnings().forEach(function(m){ w.push('Metrik wajib: '+m); });
-  if(_v('d5_iv') && _v('d5_start') && !(window._schedRows&&window._schedRows.length))
+  if(_v('d5_iv') && !(window._schedRows&&window._schedRows.length))
     w.push('Jadwal belum di-generate (langkah 6 · Penjadwalan) — handoff ini tidak akan memuat jadwal kontrol.');
   if(!a.diagnosis && !a.hasil) w.push('Diagnosis / hasil asesmen masih kosong.');
   if(!a.alergi && !a.alergi_nihil) w.push('Alergi / kontraindikasi belum dikonfirmasi.');
@@ -5441,7 +5480,7 @@ function consentHTML(c){
    Navigasi tampilan saja. Field tidak dilepas dari DOM, jadi buildHandoff(),
    reqStatus(), metricWarnings(), dan palang handoff tetap membaca semuanya
    walau langkahnya sedang tidak tampil. */
-var RAIL=['Identitas & handoff','Pemeriksaan & diagnosis','Program','Resep, ritme & rencana','Sign-off dokter','Penjadwalan & terbit'];
+var RAIL=['Identitas & handoff','Pemeriksaan & diagnosis','Program','Resep, ritme & rencana','Tinjau & sign-off','Penjadwalan & terbit'];
 var _step=0;
 function tbMenu(open){
   var m=document.getElementById('tbmenu'), b=document.getElementById('tb_more'); if(!m||!b) return;
@@ -5465,6 +5504,7 @@ function goStep(i){
   st.forEach(function(e,k){ e.classList.toggle('on',k===_step); });
   document.querySelectorAll('#rail button').forEach(function(b,k){ b.classList.toggle('on',k===_step); if(k===_step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   if(_step===5&&typeof renderSerahRingkas==='function') renderSerahRingkas();
+  if(_step===4&&typeof renderTinjau==='function'){ try{ renderTinjau(); }catch(e){} }
   if(_step>=4){ var dd=document.getElementById('d8_dokter'); if(dd&&!dd.value.trim()){ var nmD=_dokterKini()||((window._hubUser&&window._hubUser.peran==='dokter')?(window._hubUser.nama||window._hubUser.id):''); if(nmD) dd.value=nmD; } }
   window.scrollTo({top:0,behavior:'smooth'});
   /* fokus ikut pindah ke judul langkah baru (tombol Lanjut yang tadi difokus sudah tersembunyi) */
@@ -5614,7 +5654,10 @@ function cetakSemua(){
     try{ if(typeof _oldGoTo==='function') return _oldGoTo(id); }catch(e){ if(el&&el.focus) el.focus(); }
   };
 })();
-window.addEventListener('load',function(){ buildRail(); goStep(0); });
+window.addEventListener('load',function(){ buildRail(); goStep(0);
+  /* catatan/pantangan/sign-off diisi di langkah yang sama dengan tinjauan -> tinjauan ikut diperbarui */
+  var s5=document.querySelector('.step[data-step="4"]'); if(s5) s5.addEventListener('change',function(){ if(typeof renderTinjau==='function'){ try{ renderTinjau(); }catch(e){} } });
+});
 
 /* IMT = berat(kg) / tinggi(m)^2 — dihitung, bukan diketik, supaya tidak ada
    salah hitung manual. Kosong bila salah satu belum diisi atau nilainya janggal. */
