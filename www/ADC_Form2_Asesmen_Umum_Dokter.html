@@ -3284,7 +3284,8 @@ function gateSched(){
   if(c&&iv&&!c.value) c.value='kontrol tiap '+IVTEXT[iv];
   if(ok){
     var n=document.getElementById('d5_next');
-    if(n&&!n.value){ var d=new Date(st+'T00:00:00'); d.setDate(d.getDate()+parseInt(iv,10)); n.value=_isoD(d); }
+    var dasar=st||_v('tgl')||_isoD(new Date());   /* tanggal mulai kosong -> dihitung dari tanggal kunjungan */
+    if(n&&!n.value){ var d=new Date(dasar+'T00:00:00'); if(!isNaN(d.getTime())){ d.setDate(d.getDate()+parseInt(iv,10)); n.value=_isoD(d); } }
   }
 }
 function _isoD(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -3445,6 +3446,9 @@ function _resetJalan(){
   setMode('awal');   /* reset = kembali ke kunjungan awal; ikut menutup palang handoff */
   try{ if(typeof _isiDokterDariHub==='function') _isiDokterDariHub(); }catch(e){}   /* dokter yang sedang masuk tetap terisi untuk pasien berikutnya */
   PROGS.forEach(markProg); gateSched();
+  /* setelah semua kolom dikosongkan: status blok tahap, matriks susun dan baris pilihan 4 faktor disegarkan */
+  try{ if(typeof _susunSinkron==='function'){ _susunSinkron('acne'); _susunSinkron('melasma'); } }catch(e){}
+  try{ document.querySelectorAll('#ovl_acne .ff-table td.ff-open').forEach(function(td){ td.classList.remove('ff-open'); var b=td.querySelector('.ff-buka'); if(b) b.setAttribute('aria-expanded','false'); }); if(typeof syncFaktor==='function') syncFaktor(); }catch(e){}
   var sb=document.getElementById('schedBody'); if(sb) sb.innerHTML='<tr><td colspan="4" style="color:var(--ink-muted)">Belum ada jadwal.</td></tr>';
 }
 window.addEventListener('load',function(){
@@ -3532,8 +3536,18 @@ document.addEventListener('change',function(ev){
 function faktorBuka(b){
   var td=b.closest('td'); if(!td) return; var buka=!td.classList.contains('ff-open');
   td.classList.toggle('ff-open',buka); b.setAttribute('aria-expanded',buka?'true':'false');
-  if(buka){ var f=td.querySelector('.ff-list input'); if(f){ try{ f.focus(); }catch(e){} } }
+  if(buka){ var f=[].filter.call(td.querySelectorAll('.ff-list input'),function(i){ return !i.checked; })[0]; if(f){ try{ f.focus(); }catch(e){} } }
 }
+function _faktorTutupSemua(kecuali){
+  var ada=false;
+  document.querySelectorAll('#ovl_acne .ff-table td.ff-open').forEach(function(td){ if(td===kecuali) return; ada=true; td.classList.remove('ff-open'); var b=td.querySelector('.ff-buka'); if(b) b.setAttribute('aria-expanded','false'); });
+  return ada;
+}
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Escape') return; var td=document.querySelector('#ovl_acne .ff-table td.ff-open'); if(!td) return;
+  ev.stopPropagation(); ev.preventDefault(); _faktorTutupSemua(null); var b=td.querySelector('.ff-buka'); if(b){ try{ b.focus(); }catch(e){} }
+},true);
+document.addEventListener('click',function(ev){ var t=ev.target, td=(t&&t.closest)?t.closest('#ovl_acne .ff-table td'):null; _faktorTutupSemua(td); });
 function collectRx(){
   var out=[];
   PROGS.forEach(function(p){
@@ -3550,6 +3564,7 @@ function collectRx(){
   return out;
 }
 function renderRxMirror(){
+  try{ if(typeof _susunSinkron==='function'){ _susunSinkron('acne'); _susunSinkron('melasma'); } }catch(e){}   /* baris resep ditambah/dihapus -> status blok tahap ikut */
   if(typeof renderHamilModal==='function') renderHamilModal();   /* pita & tanda baris di dalam modal ikut status terbaru */
   var tb=document.getElementById('d4_rx'); if(!tb) return;
   var rx=collectRx(), hm=_pasienHamilMenyusui();
@@ -3729,6 +3744,7 @@ function _progDetail(){
         return;
       }
       if(e.classList&&e.classList.contains('tx-extra')) return;  /* ditangani _faktorExtra dengan konteks faktor */
+      if(e.classList&&e.classList.contains('sg-lain')) return;   /* kotak "lainnya" di susun-tahap: baru berarti setelah ditekan Tambah */
       var v=(e.value||'').trim(); if(!v) return;
       var lab=e.closest('.f')||e.closest('.field')||e.closest('.hcell')||e.closest('.qline');
       var key=lab?((lab.querySelector('label,.lab,.field-label,.q')||{}).textContent||''):'';
@@ -4271,6 +4287,12 @@ function _pvHTML(h,baru,opsi){
   if(!opsi.tinjau) (h.riwayat||[]).slice().reverse().forEach(function(v){
     if(v.temuan_program) rows.push(['Temuan kunjungan ke-'+(v.kunjungan_ke||'?'), v.temuan_program,'prog']);
   });
+  if(opsi.tinjau){
+    var pmT=a.pemeriksaan||{}, icdT=(typeof _icdTeks==='function')?_icdTeks(a.icd):'';
+    if(icdT) rows.push(['ICD-10',icdT]); if(pmT.tipe_kulit) rows.push(['Tipe kulit',pmT.tipe_kulit]);
+    var urutT=['Diagnosis','ICD-10','Catatan dokter (diagnosis)','Derajat (IGA)','Tipe kulit','Catatan klinis','Temuan form program','Resep hari ini','Rencana & timeline','Instruksi kontrol','Kunjungan berikutnya','Remarks','Yang harus dihindari'];
+    rows=rows.map(function(r,i){ return [r,i]; }).sort(function(x,y){ var p=urutT.indexOf(x[0][0]), q=urutT.indexOf(y[0][0]); p=p<0?99:p; q=q<0?99:q; return (p-q)||(x[1]-y[1]); }).map(function(x){ return x[0]; });
+  }
   var isi=function(r){
     if(r[2]==='html') return r[1];
     if(r[2]==='prog'){ var html=_pvTemuan(r[1], !!r[3]); if(!html) return ''; return '<div class="pv-temuan">'+html+'</div>'; }

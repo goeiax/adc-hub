@@ -327,6 +327,22 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
     { const ik4 = JSON.parse(JSON.stringify(a.w._intake)); ik4.kritis.alergi = 'Penisilin'; ik4.kritis.alergi_nihil = false; a.w.applyIntake(ik4); }
     check('F2 modal: radio terpilih seragam dengan chip centang (latar krem + garis terakota, bukan blok hitam)', fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8').includes('.ovl .rbopt.on{background:var(--surface-quiet,#F5EFE6);border-color:var(--accent,#C97A5E);'));
     check('F2: ringkasan intake tampil', $(a.d, 'intake_box').style.display !== 'none');
+    { const rc = await open('ADC_Form2_Asesmen_Umum_Dokter.html'); await sleep(40); const W = rc.w, D = rc.d;
+      $(D, 'd1_dokter').value = ''; set(D, 'd5_iv', '28'); W.gateSched(); const next = $(D, 'd5_next').value, tgl = $(D, 'tgl').value, selisih = Math.round((new Date(next) - new Date(tgl)) / 864e5);
+      W.susunSet('acne', 'p', 'Excel V', 2, true); const fr = D.querySelector('#ac_block-3 table[data-j="o"] tbody tr input'); fr.value = 'Krim bebas'; fr.dispatchEvent(new W.Event('input', { bubbles: true })); const rencana = $(D, 'ac_block-3').classList.contains('rencana');
+      const ln = D.querySelector('#susun_acne .sg-lain'); ln.value = 'ketikan nyasar'; const nyasar = W._progDetail().acne.isian.some(x => /nyasar/.test(x)); ln.value = '';
+      const td = D.querySelector('#ovl_acne .ff-table tbody tr').querySelectorAll('td')[2], b = td.querySelector('.ff-buka'), cb = td.querySelectorAll('.ff-list input');
+      b.click(); cb[0].checked = true; cb[0].dispatchEvent(new W.Event('change', { bubbles: true })); W.syncFaktor(); b.click();
+      /* fokus nyata diperiksa di browser (jsdom tidak memindahkan fokus ke dalam modal tertutup): di sini cukup aturan "butir pertama yang belum dipilih" */
+      const fokus = /filter\.call\(td\.querySelectorAll\('\.ff-list input'\),function\(i\)\{ return !i\.checked; \}\)\[0\]/.test(fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8')) && td.classList.contains('ff-open');
+      D.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); const escTutup = !td.classList.contains('ff-open');
+      b.click(); D.body.dispatchEvent(new W.MouseEvent('click', { bubbles: true })); const luarTutup = !td.classList.contains('ff-open');
+      check('Periksa ulang: ritme tanpa tanggal mulai tetap menghitung Kontrol berikutnya (dari tanggal kunjungan); ketikan "lainnya" yang belum ditambahkan tidak terekam; menu 4 faktor memfokus butir yang masih bisa dipilih dan tertutup oleh Escape / klik di luar',
+        selisih === 28 && rencana && !nyasar && fokus && escTutup && luarTutup, { next, selisih, rencana, nyasar, fokus, escTutup, luarTutup });
+      set(D, 'd2_dx', 'Acne vulgaris'); W.goStep(4); const urut = [...D.querySelectorAll('#tinjau .pv-row > .pv-k')].map(x => x.textContent), iT = urut.indexOf('Temuan form program'), iR = urut.indexOf('Instruksi kontrol');
+      W._resetJalan(); await sleep(60);
+      check('Periksa ulang: tinjauan mengikuti urutan langkah (diagnosis → temuan program → resep/rencana); Reset tidak meninggalkan blok tahap "rencana", baris pilihan 4 faktor, maupun tombol matriks yang masih tertekan, dan pesan "belum ada perawatan" tampil lagi',
+        urut[0] === 'Diagnosis' && iT > 0 && iR > iT && !D.querySelector('#ovl_acne .stage-block.rencana, #ovl_acne .stage-block.show') && D.querySelectorAll('#ovl_acne .ff-pilih').length === 0 && !D.querySelector('.susun button.on') && !/dipilih/.test(b.textContent) && fr.value === '', { urut, blok3: $(D, 'ac_block-3').className }); }
     { const fm = await open('ADC_Form2_Asesmen_Umum_Dokter.html'); await sleep(40); const W = fm.w, D = fm.d, td = D.querySelector('#ovl_acne .ff-table tbody tr').querySelectorAll('td')[2], b = td.querySelector('.ff-buka'), cssM = fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8');
       b.click(); const buka = td.classList.contains('ff-open'); const c = td.querySelectorAll('.ff-list input')[1]; c.checked = true; c.dispatchEvent(new W.Event('change', { bubbles: true })); W.syncFaktor();
       check('4 faktor: daftar pilihan = menu dropdown — memilih satu butir menambah barisnya dan menutup menu; kotak centang disembunyikan; butir yang sudah dipilih tidak ditawarkan lagi (CSS)',
