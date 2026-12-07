@@ -946,6 +946,11 @@ table.tbl td,#ovl_acne td,#ovl_melasma td,#ovl_hair td{border-color:var(--line) 
   padding:11px 18px !important;min-height:44px;line-height:1.3;}
 .in,.fin{padding:12px 13px !important;min-height:46px;}
 select.in{min-height:46px;}
+/* dokter pemeriksa: dropdown + kolom "Lainnya" di bawahnya */
+select.in[id$="_sel"]{width:100%;text-overflow:ellipsis;}
+/* nama lengkap + gelar butuh kolom lebih lebar: dokter 4/12, catatan klinis 8/12 (kelas s3/s9 dibiarkan) */
+@media (min-width:641px){ .row > .f:has(#d1_dokter_sel){grid-column:span 4;} .row > .f:has(#d2_hasil){grid-column:span 8;} }
+.dokter-lain{margin-top:8px;} .dokter-lain[hidden]{display:none !important;}
 .opts,.ck,.ff-list{gap:9px !important;}
 
 /* --- Blok pilihan lebar penuh: jangan dipaksa masuk kolom sempit --- */
@@ -1892,17 +1897,6 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
        "Catatan klinis" (#d2_hasil). #d1_umum dipertahankan tersembunyi agar skema handoff tetap. -->
   <input type="hidden" id="d1_umum">
   <div class="row">
-    <!-- Fitzpatrick: RADIO — satu tipe kulit saja per pasien, tidak mungkin ganda. -->
-    <div class="f s5"><span class="lab">Fitzpatrick <span class="opt">pilih satu</span></span>
-      <div class="opts tight compact" style="padding-top:4px">
-        <label class="opt"><input type="radio" name="d1_fitz" value="I"> I</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="II"> II</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="III"> III</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="IV"> IV</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="V"> V</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="VI"> VI</label>
-      </div>
-    </div>
     <!-- Tipe kulit: boleh lebih dari satu (mis. Kombinasi + Sensitif). Nilai digabung ke
          hidden #d1_tipekulit — id yang sama dibaca buildHandoff & _bawaKontrol. -->
     <div class="f s7"><span class="lab">Tipe kulit <span class="opt">boleh lebih dari satu</span></span>
@@ -2339,8 +2333,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   <div class="sec-label">B · Penilaian Klinis <span class="hint">dokter — nilai kesiapan kulit untuk laser</span></div>
   <div class="qline igaq"><span class="q">IGA Melasma:</span><span class="igamirror" id="igamir_melasma">belum dinilai</span><span class="mstat" id="igastatm_melasma"></span></div>
   <div class="igaseg igaseg-m" data-iga="me_iga" role="group" aria-label="Skor IGA Melasma"><button type="button" data-v="0" title="Clear" aria-pressed="false" onclick="setIGA('me_iga','0')"><b>0</b><em>Bersih</em></button><button type="button" data-v="1" title="Almost clear" aria-pressed="false" onclick="setIGA('me_iga','1')"><b>1</b><em>Hampir bersih</em></button><button type="button" data-v="2" title="Mild" aria-pressed="false" onclick="setIGA('me_iga','2')"><b>2</b><em>Ringan</em></button><button type="button" data-v="3" title="Moderate" aria-pressed="false" onclick="setIGA('me_iga','3')"><b>3</b><em>Sedang</em></button><button type="button" data-v="4" title="Severe" aria-pressed="false" onclick="setIGA('me_iga','4')"><b>4</b><em>Berat</em></button></div>
-  <div class="qline"><span class="q">Tipe melasma:</span><label class="ck"><input type="checkbox"> Epidermal</label><label class="ck"><input type="checkbox"> Dermal</label><label class="ck"><input type="checkbox"> Mixed</label><label class="ck"><input type="checkbox"> PIH pasca-acne</label><label class="ck"><input type="checkbox"> Lentigo/flek surya</label>
-    <span class="sub">Fitzpatrick sudah dinilai di langkah 2</span></div>
+  <div class="qline"><span class="q">Tipe melasma:</span><label class="ck"><input type="checkbox"> Epidermal</label><label class="ck"><input type="checkbox"> Dermal</label><label class="ck"><input type="checkbox"> Mixed</label><label class="ck"><input type="checkbox"> PIH pasca-acne</label><label class="ck"><input type="checkbox"> Lentigo/flek surya</label></div>
   
   
   <div class="qline"><span class="q">Foto klinis baseline diambil</span><span class="sub">(wajib — sumber kebenaran hasil)</span>
@@ -4075,6 +4068,44 @@ function renderK1ctx(){
     return '<span><b>'+_hesc(x[0])+':</b> '+_hesc(String(x[1]).slice(0,150))+'</span>';
   }).join('');
 }
+/* ===== DOKTER PEMERIKSA: dropdown =====
+   Sumber nama: aestheticdermacentre.com/pages/our-doctors (2026-12-07). Tambah/ubah nama di sini saja. */
+var ADC_DOKTER=['dr. Yogi Faldian, Sp.DVE','dr. Renata Yuliasari, Sp.DVE','dr. Erda Avriyanti, PhD, Sp.DVE','dr. Kamelia Utami S, Sp.DVE','dr. Nadila Ayu Karisa, Sp.DVE',
+  'dr. Keshia Amalia Mivina Mudia, Sp.DVE','dr. Syafira Andiani, Sp.DVE','dr. Stephanie Widjaja, SpDVE','dr. Nita Nurul Rachman, SpGK, AIFO-K','dr. Shiela Stefani, M.Gizi, SpGK, AIFO-K, FINEM','dr. Annisa Fauziah, Sp.GK, AIFO-K'];
+function _dokterNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+/* nama di daftar yang cocok dengan teks: sama persis, atau teks adalah awalan unik (>= 6 huruf) — "dr. Yogi" -> "dr. Yogi Faldian, Sp.DVE" */
+function _dokterCocok(v){
+  var n=_dokterNorm(v); if(!n) return '';
+  var sama=ADC_DOKTER.filter(function(d){ return _dokterNorm(d)===n; }); if(sama.length) return sama[0];
+  if(n.length<6) return '';
+  var awal=ADC_DOKTER.filter(function(d){ return _dokterNorm(d).indexOf(n+' ')===0; }); return awal.length===1?awal[0]:'';
+}
+function initDokterPilih(){
+  ['d1_dokter','k1_dokter'].forEach(function(id){
+    var inp=document.getElementById(id); if(!inp||document.getElementById(id+'_sel')) return;
+    var sel=document.createElement('select'); sel.className='in'; sel.id=id+'_sel';
+    sel.innerHTML='<option value="">Pilih dokter…</option>'+ADC_DOKTER.map(function(d){ return '<option>'+_hesc(d)+'</option>'; }).join('')+'<option value="__lain__">Lainnya — ketik nama</option>';
+    inp.parentNode.insertBefore(sel,inp);
+    var lab=document.querySelector('label[for="'+id+'"]'); if(lab) lab.setAttribute('for',sel.id);
+    inp.setAttribute('aria-label','Nama dokter (di luar daftar)'); inp.placeholder='ketik nama dokter'; inp.classList.add('dokter-lain');
+    var desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    var sinkron=function(){
+      var v=desc.get.call(inp).trim(), c=_dokterCocok(v);
+      if(!v){ if(sel.value!=='__lain__'||document.activeElement!==inp){ sel.value=''; inp.hidden=true; } return; }
+      if(c){ if(c!==v) desc.set.call(inp,c); sel.value=c; inp.hidden=true; } else { sel.value='__lain__'; inp.hidden=false; }
+    };
+    /* nilai yang diisi program (hub, Form 1, handoff, buka ulang, reset) ikut menggerakkan dropdown */
+    Object.defineProperty(inp,'value',{configurable:true,get:function(){ return desc.get.call(this); },set:function(v){ desc.set.call(this,v==null?'':v); sinkron(); }});
+    sel.addEventListener('change',function(){
+      if(sel.value==='__lain__'){ desc.set.call(inp,''); inp.hidden=false; try{ inp.focus(); }catch(e){} }
+      else { desc.set.call(inp,sel.value); inp.hidden=true; }
+      ['input','change'].forEach(function(t){ var ev; try{ ev=new Event(t,{bubbles:true}); }catch(e){ ev=document.createEvent('Event'); ev.initEvent(t,true,true); } inp.dispatchEvent(ev); });
+    });
+    inp.addEventListener('blur',function(){ var c=_dokterCocok(desc.get.call(inp)); if(c) inp.value=c; });   /* ketikan yang ternyata ada di daftar -> pindah ke pilihan daftar */
+    inp.hidden=true; sinkron();
+  });
+}
+window.addEventListener('DOMContentLoaded',initDokterPilih);
 function goTo(id){
   /* di mode kontrol, tombol program di D2 tersembunyi — arahkan ke kembarannya di K1 */
   if(_mode==='kontrol' && id.indexOf('pb_')===0){ var alt='pb2_'+id.slice(3);
@@ -4083,6 +4114,7 @@ function goTo(id){
     if(document.body.classList.contains('identitas-ringkas')) toggleIdentitas(true);
   }
   var e=document.getElementById(id); if(!e) return;
+  var _es=document.getElementById(id+'_sel'); if(_es&&e.hidden) e=_es;   /* kolom yang tampil sebagai dropdown (dokter) */
   e.scrollIntoView({behavior:'smooth',block:'center'});
   e.classList.add('hl-target'); setTimeout(function(){e.classList.remove('hl-target');},1800);
   if(e.focus) try{e.focus({preventScroll:true});}catch(err){}
@@ -4696,7 +4728,7 @@ function muatIntakeHub(){
 }
 /* ===== BUKA ASESMEN TERSIMPAN (potret form di handoff) ===== */
 function _formKontrol(){ return [].filter.call(document.querySelectorAll('input,textarea,select'),function(e){
-  return e.type!=='file' && !e.closest('.mdlg-bg') && !e.closest('#ldlg') && !/^(cfg_|ldlg_|mdlg_)/.test(e.id||''); }); }
+  return e.type!=='file' && !e.closest('.mdlg-bg') && !e.closest('#ldlg') && !/^(cfg_|ldlg_|mdlg_)/.test(e.id||'') && !/_sel$/.test(e.id||''); }); }   /* *_sel = dropdown tampilan, nilainya ada di input pasangannya */
 function _rxTabel(){ return [].slice.call(document.querySelectorAll('table.rx-table, #hr_rxTable')); }
 function _formSnap(){
   var polos=function(o){ if(!o) return null; var c=JSON.parse(JSON.stringify(o)); delete c._form; return c; };
