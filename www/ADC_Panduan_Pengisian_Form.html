@@ -134,7 +134,7 @@ baris berbingkai = kritis (alergi, foto baseline belum ada, tanda tangan belum a
 Pada <b>kunjungan kontrol</b> (tanpa Form 1) kotak alergi tampil di D0, terisi dari handoff — <b>konfirmasi ulang ke pasien</b> setiap kunjungan dan perbarui bila ada alergi baru.</p>
 
 <h3>D1 · Pemeriksaan &amp; diagnosis</h3>
-<p>Foto klinis baseline serta berat/tinggi/IMT sudah diisi perawat di Form 1 — semuanya tampil di ringkasan, dokter tinggal membaca. Selain dokter pemeriksa dan profil kulit (Fitzpatrick, tipe kulit), bagian diagnosis hanya berisi tiga kolom:</p>
+<p>Foto klinis baseline serta berat/tinggi/IMT sudah diisi perawat di Form 1 — semuanya tampil di ringkasan, dokter tinggal membaca. Selain dokter pemeriksa (dipilih dari daftar dokter ADC; "Lainnya" untuk nama di luar daftar) dan tipe kulit, bagian diagnosis hanya berisi tiga kolom:</p>
 <ul>
   <li><b>Catatan klinis</b> (diisi dulu) — satu kolom untuk semua uraian: <b>Temuan</b> (kesan umum, lokasi &amp; ciri lesi, hal yang perlu diperhatikan) dan <b>Penunjang</b> (pemeriksaan tambahan yang diminta, atau "tidak perlu"). Tampil juga pada kunjungan kontrol.</li>
   <li><b>Diagnosis</b> (wajib) — ditulis setelah temuan; nama kondisi saja, singkat, mis. "Acne vulgaris + PIH". Kolom ini dibawa ke kunjungan kontrol dan tampil di semua ringkasan, jadi jangan diisi uraian.</li>
@@ -182,7 +182,7 @@ Gerbang kehadirannya dipasang di skenario Make.com — jangan dikirim tanpa syar
 <h3>D7 · Sign-off &amp; penerbitan</h3>
 <div class="step-flow">
   <span class="who">Dokter</span><div>Centang <b>Asesmen selesai</b> — tanda sign-off klinis Anda.</div>
-  <span class="who nr">Perawat</span><div>Setelah sign-off dan jadwal ter-generate: klik <b>Terbitkan Handoff</b> → simpan berkas <span class="file">Handoff_Nama_tanggal.json</span> &amp; lampirkan ke rekam medis. Sampaikan edukasi sebelum pasien pulang (checklist di form program; untuk Melasma pakai skrip di <a href="#skrip">§6</a>).</div>
+  <span class="who nr">Perawat</span><div>Setelah sign-off dan jadwal ter-generate: klik <b>Terbitkan Handoff</b> → simpan berkas <span class="file">Handoff_Nama_tanggal.json</span> &amp; lampirkan ke rekam medis. Pembagian langkah Form 2: <b>dokter</b> bertanggung jawab atas langkah 3–5 (Program, Resep/ritme/rencana, Tinjau &amp; sign-off); <b>perawat</b> boleh membantu menyalin catatan dokter ke langkah 4, dan mengerjakan langkah 6 (jadwal, terbitkan, cetak). Di langkah 5 dokter membaca tinjauan seluruh asesmen dulu, baru sign-off. Dokter cukup menentukan <b>ritme kontrol</b>; tanggal pastinya diatur perawat bersama tim CR. Edukasi utama disampaikan <b>dokter saat konsultasi</b>; perawat <b>mengulang arahan dokter dan menjelaskan after-care setelah tindakan</b> (checklist di form program; untuk Melasma pakai skrip di <a href="#skrip">§6</a>).</div>
 </div>
 <p>Urutan lengkap satu kunjungan: dokter D0–D1 → form program di D2 → resep, ritme &amp; rekomendasi D3–D5 → catatan &amp; sign-off D6–D7 → <b>Serahkan ke perawat</b> → <b>perawat</b>: jadwal D4b → Terbitkan Handoff (D8).</p>
 <p><b>Memuat pasien lain</b>: bila kolom nama/RM sudah terisi dan Form 1 atau handoff yang dimuat milik pasien yang berbeda, form bertanya dulu ("Data pasien berbeda — ganti?"); pilih Ganti untuk menimpa seluruh identitas, atau Batal untuk tidak mengubah apa pun. Butir WAJIB <b>Sign-off dokter</b> dihitung dari tanda tangan PIN (bukan centang) selama hub hidup.</p>
@@ -224,7 +224,7 @@ Gerbang kehadirannya dipasang di skenario Make.com — jangan dikirim tanpa syar
 </ul>
 
 <div class="sec" id="skrip"><span class="n">6</span><h2>Skrip re-edukasi perawat — Melasma</h2></div>
-<p>Disampaikan perawat <b>berurutan, sebelum pasien pulang</b> (±2 menit), lalu centang butir edukasi di bagian E form Melasma. Paling penting bagi pasien yang fleknya kambuh.</p>
+<p>Edukasi pertama disampaikan <b>dokter saat konsultasi</b>. Skrip ini dipakai perawat <b>setelah tindakan, sebelum pasien pulang</b> (±2 menit) untuk mengingatkan kembali arahan dokter dan after-care, lalu centang butir edukasi di bagian E form Melasma. Paling penting bagi pasien yang fleknya kambuh.</p>
 <table>
   <tr><th style="width:24%">Poin</th><th>Yang disampaikan</th></tr>
   <tr><td class="v">1 · Bukan salah pasien</td><td>"Flek yang balik lagi itu bukan salah Kakak, dan bukan berarti treatment sebelumnya gagal total. Melasma sifatnya kambuhan, mirip tekanan darah — tidak hilang sekali jalan, tapi bisa dikontrol dengan sangat baik."</td></tr>

@@ -345,6 +345,43 @@ const handler = (req, res) => {
   if (parts[1] === 'saya') return kirim(res, 200, { ok: true, user: { id: sesi.id, nama: sesi.nama, peran: sesi.peran } });
   if (req.method === 'POST' && parts[1] === 'logout') { delete SESI[req.headers['x-adc-token']]; simpanSesi(); audit({ aksi: 'logout', ip, user: sesi.id }); return kirim(res, 200, { ok: true }); }
 
+  /* daftar bersama klinik — pemicu / treatment tabel 4 faktor yang pernah diketik dokter (BUKAN data pasien).
+     GET: semua peran yang boleh "lihat". POST {faktor:[{f,j,n}]}: peran yang boleh menerbitkan; hanya menambah, tidak pernah menghapus. */
+  if (parts[1] === 'daftar' && (req.method === 'GET' || req.method === 'POST')) {
+    const pD = path.join(DATA, '_daftar.json');
+    const bacaD = () => { const d = bacaJSON(pD); return (d && Array.isArray(d.faktor)) ? d : { faktor: [] }; };
+    /* POST /api/daftar/hapus {f,j,n} — admin saja: buang satu butir (mis. salah ketik yang terlanjur diterbitkan) */
+    if (parts[2] === 'hapus') {
+      if (req.method !== 'POST') return kirim(res, 405, { error: 'POST saja' });
+      if (!boleh('users')) return tolak('daftar_hapus');
+      return bodyJSON(req, o => {
+        if (!o || !o.f || !o.n) return kirim(res, 400, { error: 'f dan n wajib' });
+        const d = bacaD(), j = o.j === 'pemicu' ? 'pemicu' : 'treatment', awal = d.faktor.length;
+        d.faktor = d.faktor.filter(y => !(y.f === String(o.f) && y.j === j && String(y.n).toLowerCase() === String(o.n).toLowerCase()));
+        const hapus = awal - d.faktor.length;
+        if (hapus) { tulisJSON(pD, d); audit({ aksi: 'daftar_hapus', ip, user: sesi.id, peran: sesi.peran, detail: String(o.f) + ' · ' + j + ' · ' + String(o.n).slice(0, 80) }); }
+        return kirim(res, hapus ? 200 : 404, hapus ? { ok: true, hapus, daftar: d } : { error: 'butir tidak ditemukan' });
+      });
+    }
+    if (parts[2]) return kirim(res, 404, { error: 'tidak dikenal' });
+    if (req.method === 'GET') { if (!boleh('lihat')) return tolak('lihat'); return kirim(res, 200, { ok: true, daftar: bacaD() }); }
+    if (!boleh('handoff')) return tolak('daftar');
+    return bodyJSON(req, o => {
+      if (!o || !Array.isArray(o.faktor)) return kirim(res, 400, { error: 'faktor[] tidak ada' });
+      const d = bacaD(); let baru = 0;
+      const rapi = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+      for (const x of o.faktor.slice(0, 60)) {
+        const f = rapi(x && x.f).slice(0, 60), j = (x && x.j) === 'pemicu' ? 'pemicu' : 'treatment', n = rapi(x && x.n).slice(0, 80);
+        if (!f || n.length < 2) continue;
+        if (d.faktor.some(y => y.f === f && y.j === j && String(y.n).toLowerCase() === n.toLowerCase())) continue;
+        if (d.faktor.filter(y => y.f === f && y.j === j).length >= 40) continue;     // batas wajar per sel
+        d.faktor.push({ f, j, n, oleh: sesi.id, waktu: new Date().toISOString() }); baru++;
+      }
+      if (baru) { fs.mkdirSync(DATA, { recursive: true }); tulisJSON(pD, d); audit({ aksi: 'daftar', ip, user: sesi.id, peran: sesi.peran, detail: baru + ' butir 4 faktor' }); }
+      return kirim(res, 200, { ok: true, baru, daftar: d });
+    });
+  }
+
   /* identitas pasien dari NeoSoft by RM (baca-saja; semua peran yang boleh "lihat") */
   if (req.method === 'GET' && parts[1] === 'neosoft' && parts[2]) {
     if (!boleh('lihat')) return tolak('lihat');

@@ -563,6 +563,25 @@ label.opt.lbl-hamil{border:1.5px solid var(--accent-deep,#8E4A33);background:#FB
 .ovl .pmnav button.pm-selesai{background:var(--accent-act);border-color:var(--accent-act);color:#fff;font-weight:620;}
 .ovl .pmnav button.pm-selesai:hover{background:var(--accent-deep);border-color:var(--accent-deep);}
 @media print{ .ovl .pmpart{display:block !important;} .ovl .pmrail,.ovl .pmnav{display:none !important;} }
+/* cetak satu bagian sebagai lembar kosong (isi tulis tangan) */
+.ovl .pk-bar{margin:18px 0 0;display:flex;justify-content:flex-end;}
+.ovl .pk-btn{font:inherit;font-size:14px;font-weight:560;min-height:44px;padding:0 18px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);cursor:pointer;}
+.pk-judul{display:none;}
+@media print{
+  .ovl .pk-bar{display:none !important;}
+  .ovl.pk-bagian .pmpart:not(.pk-on){display:none !important;}
+  .ovl.pk-bagian .pk-judul{display:block;border-bottom:1.5pt solid #000;padding-bottom:6pt;margin:0 0 10pt;font-size:12pt;}
+  .ovl.pk-bagian .pk-judul b{display:block;font-size:13pt;} .ovl.pk-bagian .pk-judul > span{font-size:9pt;color:#6B6F6C;}
+  .ovl.pk-bagian .pk-id{display:flex;flex-wrap:wrap;gap:6pt 22pt;margin-top:10pt;font-size:10pt;}
+  /* isian layar disembunyikan: kotak teks kosong, centang/pilihan tampil sebagai kotak kosong */
+  .ovl.pk-kosong input,.ovl.pk-kosong textarea,.ovl.pk-kosong select{color:transparent !important;-webkit-text-fill-color:transparent !important;}
+  .ovl.pk-kosong input::placeholder,.ovl.pk-kosong textarea::placeholder{color:transparent !important;}
+  .ovl.pk-kosong input[type=checkbox],.ovl.pk-kosong input[type=radio]{-webkit-appearance:none;appearance:none;width:11pt;height:11pt;border:1pt solid #000 !important;background:#fff !important;}
+  .ovl.pk-kosong label,.ovl.pk-kosong button{background:#fff !important;box-shadow:none !important;border-color:#C8CBC8 !important;color:#000 !important;font-weight:400 !important;}
+  .ovl.pk-kosong .rbopt::before{display:none !important;}
+  .ovl.pk-kosong input.ln,.ovl.pk-kosong textarea{min-height:22pt;border-bottom:1pt solid #000 !important;}
+  .ovl.pk-kosong .igamirror,.ovl.pk-kosong .mstat,.ovl.pk-kosong .ctx,.ovl.pk-kosong .rxhamil{display:none !important;}
+}
 .ovl .pmodal .sec-label{gap:10px;align-items:baseline;}
 .ovl .pmodal .sec-label .hint{opacity:1;color:var(--ink-muted);font-style:normal;text-align:right;flex:0 1 auto;}
 .ovl .pmodal .ff-list .ck,
@@ -946,6 +965,11 @@ table.tbl td,#ovl_acne td,#ovl_melasma td,#ovl_hair td{border-color:var(--line) 
   padding:11px 18px !important;min-height:44px;line-height:1.3;}
 .in,.fin{padding:12px 13px !important;min-height:46px;}
 select.in{min-height:46px;}
+/* dokter pemeriksa: dropdown + kolom "Lainnya" di bawahnya */
+select.in[id$="_sel"]{width:100%;text-overflow:ellipsis;}
+/* nama lengkap + gelar butuh kolom lebih lebar: dokter 4/12, catatan klinis 8/12 (kelas s3/s9 dibiarkan) */
+@media (min-width:641px){ .row > .f:has(#d1_dokter_sel){grid-column:span 4;} .row > .f:has(#d2_hasil){grid-column:span 8;} }
+.dokter-lain{margin-top:8px;} .dokter-lain[hidden]{display:none !important;}
 .opts,.ck,.ff-list{gap:9px !important;}
 
 /* --- Blok pilihan lebar penuh: jangan dipaksa masuk kolom sempit --- */
@@ -1262,47 +1286,83 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 .mdlg-p{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin:0 0 12px;}
 .mdlg-p.warn{color:var(--accent-deep);font-weight:600;}
 .mdlg-p:empty{display:none;}
+/* ===== 4 FAKTOR (Des 2026): ketik dulu, daftar pilihan di balik tombol ===== */
+#ovl_acne .ff-table td .tx-extra{display:block !important;width:100%;box-sizing:border-box;margin:0 0 6px;}
+#ovl_acne .ff-table td .tx-hint{display:none !important;}
+#ovl_acne .ff-table .ff-buka{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:560;min-height:44px;padding:0 14px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;}
+#ovl_acne .ff-table .ff-tambah{display:inline-flex;align-items:center;font:inherit;font-size:13.5px;font-weight:560;min-height:44px;padding:0 14px;margin:0 8px 6px 0;border:1px dashed var(--line-strong,#D9CCB7);background:#fff;color:var(--accent-deep,#8E4A33);cursor:pointer;}
+#ovl_acne .ff-table .ff-lagi{display:flex;gap:6px;align-items:flex-start;margin:0 0 6px;}
+#ovl_acne .ff-table .ff-lagi .tx-extra{flex:1 1 auto;min-width:0;margin:0;}
+#ovl_acne .ff-table .ff-lagi .ff-hapus{flex:none;width:44px;height:44px;font:inherit;font-size:18px;line-height:1;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink-2,#3A3833);cursor:pointer;}
+@media print{ #ovl_acne .ff-table .ff-tambah, #ovl_acne .ff-table .ff-hapus, #ovl_acne .ff-table .ff-pilih{display:none !important;} }
+#ovl_acne .ff-table .ff-buka::after{content:'▾';font-size:12px;color:var(--ink-muted,#6B675E);}
+#ovl_acne .ff-table .ff-buka[aria-expanded="true"]::after{content:'▴';}
+#ovl_acne .ff-table td .ff-list{display:flex !important;flex-wrap:wrap;margin-top:6px;}
+#ovl_acne .ff-table td:not(.ff-open) .ff-list{display:none !important;}   /* daftar tertutup; yang dipilih tampil sebagai baris .ff-pilih di atas tombol */
+/* daftar terbuka = menu dropdown: tanpa kotak centang, yang sudah dipilih tidak ditawarkan lagi */
+@media screen{
+  #ovl_acne .ff-table td.ff-open .ff-list{flex-direction:column;flex-wrap:nowrap;gap:0;margin-top:4px;border:1px solid var(--ink-2,#3A3833);background:#fff;max-width:420px;}
+  #ovl_acne .ff-table td.ff-open .ff-list label{display:flex !important;align-items:center;width:100%;box-sizing:border-box;min-height:44px;margin:0 !important;padding:8px 14px !important;border:0 !important;border-bottom:1px solid var(--line,#E6DECF) !important;background:#fff !important;box-shadow:none !important;font-size:14.5px;cursor:pointer;}
+  #ovl_acne .ff-table td.ff-open .ff-list label:last-of-type{border-bottom:0 !important;}
+  #ovl_acne .ff-table td.ff-open .ff-list label:hover, #ovl_acne .ff-table td.ff-open .ff-list label:focus-within{background:var(--surface-quiet,#F5EFE6) !important;}
+  #ovl_acne .ff-table td.ff-open .ff-list label:has(input:checked){display:none !important;}
+  #ovl_acne .ff-table td .ff-list input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none;}
+  #ovl_acne .ff-table td.ff-open .ff-list:not(:has(input:not(:checked)))::after{content:'Semua pilihan sudah dipakai.';display:block;padding:12px 14px;font-size:13.5px;color:var(--ink-muted,#6B675E);}
+}
+#ovl_acne .ff-table .ff-pilih .ff-pt{flex:1 1 auto;min-width:0;min-height:44px;display:flex;align-items:center;padding:6px 12px;box-sizing:border-box;border:1px solid var(--sel-line,#8E4A33);background:var(--sel-bg,#F5EFE6);color:var(--ink,#1B1A18);font-size:14.5px;font-weight:560;overflow-wrap:anywhere;}
+@media print{ #ovl_acne .ff-table .ff-buka{display:none !important;} #ovl_acne .ff-table td .ff-list label{display:inline-flex !important;} #ovl_acne .ff-table td .ff-list{display:flex !important;} }
+/* ===== TINJAU sebelum sign-off (langkah 5) ===== */
+.tj-bar{display:grid;gap:10px;margin:0 0 14px;}
+.tj-kurang,.tj-ok,.tj-ubah{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--r-box,8px);background:var(--surface);font-size:14px;}
+.tj-kurang{border-color:var(--accent-deep);background:var(--blush,#FCF4F0);}
+.tj-kurang b{margin-right:4px;color:var(--accent-deep);}
+.tj-ok{color:var(--green-text,#5F6C50);font-weight:600;}
+.tj-ubah span{font-size:12.5px;font-weight:600;color:var(--ink-muted);margin-right:2px;}
+.tj-bar button{font:inherit;font-size:13.5px;font-weight:560;min-height:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;}
+.tj-kurang button{border-color:var(--accent-deep);color:var(--accent-deep);}
+.tj-bar button:hover{background:var(--surface-quiet);}
+.tinjau{border:1px solid var(--line-strong);border-radius:var(--r-card,14px);background:var(--surface);padding:16px 18px;margin:0 0 26px;}
 /* ===== Asesmen dokter sebelumnya (kontrol) — fakta ringkas di atas, lalu daftar label | isi dengan kolom label tetap ===== */
-#prev_body .pv-k{display:block;font-size:12.5px;font-weight:500;line-height:1.35;color:var(--ink-muted);}
-#prev_body .pv-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 22px;padding:2px 12px 12px;border-bottom:1px solid var(--line-strong);}
-#prev_body .pv-mv{display:block;font-size:16px;font-weight:600;line-height:1.3;color:var(--ink);margin-top:1px;overflow-wrap:anywhere;}
-#prev_body .pv-alg{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;align-items:baseline;margin:12px 0 2px;padding:9px 12px;background:var(--blush,#FCF4F0);border:1px solid var(--accent-deep,#8E4A33);border-radius:var(--r-box,8px);}
-#prev_body .pv-alg .pv-k{color:var(--accent-deep,#8E4A33);font-weight:600;}
-#prev_body .pv-alg .pv-v{font-weight:600;}
-#prev_body .pv-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--line);}
-#prev_body .pv-row:last-child{border-bottom:none;}
-#prev_body .pv-v{font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;}
-#prev_body .pv-dx{font-weight:600;font-size:16px;}
-#prev_body .pv-row:has(.pv-temuan){grid-template-columns:1fr;gap:8px;}   /* temuan program memakai lebar penuh */
-#prev_body .pv-temuan{display:grid;gap:12px;min-width:0;}
-#prev_body .pv-prog{border:1px solid var(--line-strong);border-radius:var(--r-box,8px);background:var(--surface);padding:12px 14px 13px;min-width:0;}
-#prev_body .pv-pt{font-size:15px;font-weight:700;color:var(--ink);padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--line);}
-#prev_body .pv-qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 22px;}
-#prev_body .pv-qa > div{min-width:0;}
-#prev_body .pv-a{display:block;font-size:15px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;}
-#prev_body .pv-sub{font-size:12.5px;font-weight:600;color:var(--ink-muted);margin:13px 0 6px;}
+:is(#prev_body,#tinjau) .pv-k{display:block;font-size:12.5px;font-weight:500;line-height:1.35;color:var(--ink-muted);}
+:is(#prev_body,#tinjau) .pv-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 22px;padding:2px 12px 12px;border-bottom:1px solid var(--line-strong);}
+:is(#prev_body,#tinjau) .pv-mv{display:block;font-size:16px;font-weight:600;line-height:1.3;color:var(--ink);margin-top:1px;overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-alg{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;align-items:baseline;margin:12px 0 2px;padding:9px 12px;background:var(--blush,#FCF4F0);border:1px solid var(--accent-deep,#8E4A33);border-radius:var(--r-box,8px);}
+:is(#prev_body,#tinjau) .pv-alg .pv-k{color:var(--accent-deep,#8E4A33);font-weight:600;}
+:is(#prev_body,#tinjau) .pv-alg .pv-v{font-weight:600;}
+:is(#prev_body,#tinjau) .pv-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--line);}
+:is(#prev_body,#tinjau) .pv-row:last-child{border-bottom:none;}
+:is(#prev_body,#tinjau) .pv-v{font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-dx{font-weight:600;font-size:16px;}
+:is(#prev_body,#tinjau) .pv-row:has(.pv-temuan){grid-template-columns:1fr;gap:8px;}   /* temuan program memakai lebar penuh */
+:is(#prev_body,#tinjau) .pv-temuan{display:grid;gap:12px;min-width:0;}
+:is(#prev_body,#tinjau) .pv-prog{border:1px solid var(--line-strong);border-radius:var(--r-box,8px);background:var(--surface);padding:12px 14px 13px;min-width:0;}
+:is(#prev_body,#tinjau) .pv-pt{font-size:15px;font-weight:700;color:var(--ink);padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--line);}
+:is(#prev_body,#tinjau) .pv-qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 22px;}
+:is(#prev_body,#tinjau) .pv-qa > div{min-width:0;}
+:is(#prev_body,#tinjau) .pv-a{display:block;font-size:15px;font-weight:600;line-height:1.4;color:var(--ink);overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-sub{font-size:12.5px;font-weight:600;color:var(--ink-muted);margin:13px 0 6px;}
 /* tiap pertanyaan centang: pertanyaan di kiri, pilihan yang dicentang di kanan */
-#prev_body .pv-cg{margin-top:12px;border-top:1px solid var(--line);}
-#prev_body .pv-prog > .pv-pt + .pv-cg{margin-top:0;border-top:none;}
-#prev_body .pv-cr{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 16px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);}
-#prev_body .pv-cr.pv-polos{grid-template-columns:1fr;}
-#prev_body .pv-cr:last-child{border-bottom:none;padding-bottom:0;}
-#prev_body .pv-cr > .pv-k{padding-top:5px;color:var(--ink-2);font-weight:600;}
-@media (max-width:640px){ #prev_body .pv-cr{grid-template-columns:1fr;} #prev_body .pv-cr > .pv-k{padding-top:0;} }
-#prev_body .pv-prog > .pv-sub:first-of-type:nth-child(2){margin-top:0;}
-#prev_body .pv-ck{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
-#prev_body .pv-ck li{font-size:13.5px;line-height:1.3;color:var(--ink);background:var(--surface-quiet);border:1px solid var(--line);border-radius:4px;padding:4px 9px;overflow-wrap:anywhere;}
-#prev_body .pv-ln{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
-#prev_body .pv-ln li{font-size:15px;line-height:1.4;}
-#prev_body .pv-ln b{display:block;font-weight:600;overflow-wrap:anywhere;} #prev_body .pv-ln span{display:block;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;}
-#prev_body .pv-rx{list-style:none;margin:0;padding:0;counter-reset:pvrx;}
-#prev_body .pv-rx li{position:relative;padding:0 0 7px 26px;font-size:15px;line-height:1.4;counter-increment:pvrx;}
-#prev_body .pv-rx li:last-child{padding-bottom:0;}
-#prev_body .pv-rx li::before{content:counter(pvrx);position:absolute;left:0;top:1px;width:19px;font-size:12.5px;font-weight:600;color:var(--ink-muted);text-align:right;}
-#prev_body .pv-rx b{display:block;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
-#prev_body .pv-rx span{display:block;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;}
-#prev_body .pv-src{margin-top:8px;padding:0 12px;font-size:13px;color:var(--ink-muted);font-style:italic;}
-@media (max-width:640px){ #prev_body .pv-row,#prev_body .pv-alg{grid-template-columns:1fr;gap:2px;} .handoff .hh{flex-wrap:wrap;row-gap:2px;} .handoff .hh .s{flex-basis:100%;letter-spacing:.04em;} }
+:is(#prev_body,#tinjau) .pv-cg{margin-top:12px;border-top:1px solid var(--line);}
+:is(#prev_body,#tinjau) .pv-prog > .pv-pt + .pv-cg{margin-top:0;border-top:none;}
+:is(#prev_body,#tinjau) .pv-cr{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 16px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);}
+:is(#prev_body,#tinjau) .pv-cr.pv-polos{grid-template-columns:1fr;}
+:is(#prev_body,#tinjau) .pv-cr:last-child{border-bottom:none;padding-bottom:0;}
+:is(#prev_body,#tinjau) .pv-cr > .pv-k{padding-top:5px;color:var(--ink-2);font-weight:600;}
+@media (max-width:640px){ :is(#prev_body,#tinjau) .pv-cr{grid-template-columns:1fr;} :is(#prev_body,#tinjau) .pv-cr > .pv-k{padding-top:0;} }
+:is(#prev_body,#tinjau) .pv-prog > .pv-sub:first-of-type:nth-child(2){margin-top:0;}
+:is(#prev_body,#tinjau) .pv-ck{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
+:is(#prev_body,#tinjau) .pv-ck li{font-size:13.5px;line-height:1.3;color:var(--ink);background:var(--surface-quiet);border:1px solid var(--line);border-radius:4px;padding:4px 9px;overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-ln{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+:is(#prev_body,#tinjau) .pv-ln li{font-size:15px;line-height:1.4;}
+:is(#prev_body,#tinjau) .pv-ln b{display:block;font-weight:600;overflow-wrap:anywhere;} :is(#prev_body,#tinjau) .pv-ln span{display:block;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-rx{list-style:none;margin:0;padding:0;counter-reset:pvrx;}
+:is(#prev_body,#tinjau) .pv-rx li{position:relative;padding:0 0 7px 26px;font-size:15px;line-height:1.4;counter-increment:pvrx;}
+:is(#prev_body,#tinjau) .pv-rx li:last-child{padding-bottom:0;}
+:is(#prev_body,#tinjau) .pv-rx li::before{content:counter(pvrx);position:absolute;left:0;top:1px;width:19px;font-size:12.5px;font-weight:600;color:var(--ink-muted);text-align:right;}
+:is(#prev_body,#tinjau) .pv-rx b{display:block;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-rx span{display:block;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;}
+:is(#prev_body,#tinjau) .pv-src{margin-top:8px;padding:0 12px;font-size:13px;color:var(--ink-muted);font-style:italic;}
+@media (max-width:640px){ :is(#prev_body,#tinjau) .pv-row,:is(#prev_body,#tinjau) .pv-alg{grid-template-columns:1fr;gap:2px;} .handoff .hh{flex-wrap:wrap;row-gap:2px;} .handoff .hh .s{flex-basis:100%;letter-spacing:.04em;} }
 .step > .sec[tabindex="-1"]:focus{outline:none;}   /* judul langkah menerima fokus terprogram; cincin fokus tetap untuk kontrol sungguhan */
 .mdlg-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .mdlg-sp{flex:1;}
@@ -1471,7 +1531,30 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 .ovl .pm-kosong b{color:var(--ink,#1B1A18);}
 .ovl .pm-kosong button{display:inline-flex;align-items:center;min-height:44px;margin-left:8px;padding:0 16px;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--accent-deep,#8E4A33);border-radius:999px !important;background:#fff;color:var(--accent-deep,#8E4A33);cursor:pointer;}
 .ovl .pm-kosong button:hover{background:var(--blush,#FCF4F0);}
-.ovl .pmpart:has(.stage-block.show) .pm-kosong, .ovl .pmbody:has(.stage-block.show) .pm-kosong{display:none;}
+.ovl .pmpart:has(.stage-block.show) .pm-kosong, .ovl .pmbody:has(.stage-block.show) .pm-kosong,
+.ovl .pmpart:has(.stage-block.rencana) .pm-kosong, .ovl .pmbody:has(.stage-block.rencana) .pm-kosong{display:none;}
+/* ===== SUSUN TAHAP (Des 2026): dokter memilih perawatan dan menaruhnya di tahap mana pun ===== */
+#ovl_acne .stage-block.rencana, #ovl_melasma .stage-block.rencana{display:block;}
+.ovl .stage-block .stage-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+.ovl .stage-block .sg-st{font-size:12.5px;font-weight:500;letter-spacing:0;}
+.ovl .stage-block.rencana .stage-head{background:var(--surface-quiet,#F5EFE6) !important;color:var(--ink,#1B1A18) !important;border-bottom:1px solid var(--line-strong,#D9CCB7);}
+.ovl .stage-block .sg-kos{font-size:13.5px;color:var(--ink-muted,#6B675E);padding:2px 0 8px;}
+.ovl .stage-block .sg-p:not(:empty) + .sg-kos{display:none;}
+.ovl .sg-lbl{margin-top:4px;}
+.ovl .susun{margin:16px 0 4px;}
+.ovl .susun .sg-grp{border:1px solid var(--line-strong,#D9CCB7);background:#fff;margin-bottom:12px;}
+.ovl .susun .sg-gh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;background:var(--surface-quiet,#F5EFE6);border-bottom:1px solid var(--line-strong,#D9CCB7);font-size:13px;font-weight:700;color:var(--ink,#1B1A18);}
+.ovl .susun .sg-gh span:last-child{font-size:12px;font-weight:600;color:var(--ink-muted,#6B675E);min-width:var(--sgw,200px);text-align:center;}
+.ovl .susun .sg-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:5px 12px;border-bottom:1px solid var(--line,#E6DECF);}
+.ovl .susun .sg-n{font-size:14.5px;line-height:1.35;color:var(--ink,#1B1A18);overflow-wrap:anywhere;}
+.ovl .susun .sg-k{display:flex;gap:6px;min-width:var(--sgw,200px);justify-content:center;}
+.ovl .susun .sg-k button{font:inherit;font-size:14px;font-weight:600;width:44px;height:44px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink-2,#3A3833);cursor:pointer;}
+.ovl .susun .sg-k button.on{background:var(--sel-bg) !important;border-color:var(--sel-line) !important;color:var(--accent-deep,#8E4A33);box-shadow:inset 0 0 0 1px var(--sel-line) !important;}
+.ovl .susun .sg-add{display:flex;gap:8px;align-items:center;padding:8px 12px;}
+.ovl .susun .sg-add input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:14.5px;padding:0 10px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink-fill,#1F4E9C);}
+.ovl .susun .sg-add button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;white-space:nowrap;}
+@media (max-width:640px){ .ovl .susun .sg-row,.ovl .susun .sg-gh{grid-template-columns:1fr;} .ovl .susun .sg-k{justify-content:flex-start;} .ovl .susun .sg-gh span:last-child{text-align:left;} }
+@media print{ .ovl .susun .sg-add{display:none !important;} }
 @media print{ .ovl .pm-kosong{display:none !important;} }
 /* IGA dinilai di form program; kartu langkah 2 = cermin pada kunjungan awal */
 .ovl .igaseg-m{max-width:620px;margin:8px 0 12px;}
@@ -1892,17 +1975,6 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
        "Catatan klinis" (#d2_hasil). #d1_umum dipertahankan tersembunyi agar skema handoff tetap. -->
   <input type="hidden" id="d1_umum">
   <div class="row">
-    <!-- Fitzpatrick: RADIO — satu tipe kulit saja per pasien, tidak mungkin ganda. -->
-    <div class="f s5"><span class="lab">Fitzpatrick <span class="opt">pilih satu</span></span>
-      <div class="opts tight compact" style="padding-top:4px">
-        <label class="opt"><input type="radio" name="d1_fitz" value="I"> I</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="II"> II</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="III"> III</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="IV"> IV</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="V"> V</label>
-        <label class="opt"><input type="radio" name="d1_fitz" value="VI"> VI</label>
-      </div>
-    </div>
     <!-- Tipe kulit: boleh lebih dari satu (mis. Kombinasi + Sensitif). Nilai digabung ke
          hidden #d1_tipekulit — id yang sama dibaca buildHandoff & _bawaKontrol. -->
     <div class="f s7"><span class="lab">Tipe kulit <span class="opt">boleh lebih dari satu</span></span>
@@ -2018,7 +2090,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
           <option value="49">7–8 minggu</option>
         </select>
       </div>
-      <div class="f s3"><label class="lab" for="d5_start">Tanggal mulai program<span class="req">wajib</span></label><input class="in" type="date" id="d5_start" onchange="gateSched()"></div>
+      <div class="f s3"><label class="lab" for="d5_start">Tanggal mulai program <span class="opt">kosong = tanggal kunjungan</span></label><input class="in" type="date" id="d5_start" onchange="gateSched()"></div>
       <div class="f s3"><label class="lab" for="d5_months">Durasi (bulan)</label><input class="in" type="number" id="d5_months" value="3" min="1" max="12"></div>
       <div class="f w2 s3"><label class="lab" for="d5_ctrl">Instruksi kontrol (untuk pasien)</label><input class="in" id="d5_ctrl" placeholder="terisi otomatis dari pilihan di kiri — boleh diubah"></div>
     </div>
@@ -2039,6 +2111,10 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
 
   <div class="stepnav no-print"><button type="button" class="nb" onclick="goStep(2)">&lsaquo; Kembali</button><button type="button" class="nb nb-p" onclick="goStep(4)">Lanjut &rsaquo;</button></div></section>
   <section class="step" data-step="4">
+  <!-- TINJAU: seluruh asesmen hari ini, baca-saja, sebelum dokter sign-off -->
+  <div class="sec"><span class="n">T</span>Tinjau sebelum sign-off</div>
+  <div class="tj-bar no-print" id="tinjau_bar"></div>
+  <div class="tinjau no-print" id="tinjau"></div>
   <!-- D6 -->
   
   <div class="sec"><span class="n">D6</span>Catatan dokter &amp; pantangan</div>
@@ -2047,7 +2123,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
     <div class="f w2 s5"><label class="lab" for="d6_hindari">Yang harus dihindari</label><input class="in" id="d6_hindari" placeholder="mis. jangan hentikan obat sendiri, hindari matahari langsung"></div>
   </div>
   
-  <div class="sec"><span class="n">D7</span>Sign-off &amp; penerbitan handoff</div>
+  <div class="sec"><span class="n">D7</span>Sign-off dokter</div>
   <div class="zone dr">
     <div class="flag" style="border-color:var(--accent-deep);flex-wrap:wrap;gap:8px 12px">
       <span class="badge" style="background:var(--accent-deep)">Sign-off dokter</span><span class="req">wajib</span>
@@ -2092,7 +2168,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   <!-- Ringkasan serah terima: perawat melihat status dokter (tanda tangan, wajib, program, resep, ritme) tanpa membuka langkah dokter -->
   <div class="serah-now" id="serah_now" aria-live="polite"></div>
   <div class="serah" id="serah_ringkas"></div>
-  <div id="sched_lock" class="lockmsg" role="status">Terkunci — <b>ritme kontrol</b> dan <b>tanggal mulai</b> belum diisi dokter. <button type="button" class="lnk" onclick="goTo('d5_iv')">Isi di langkah 4 &rsaquo;</button></div>
+  <div id="sched_lock" class="lockmsg" role="status">Terkunci — <b>ritme kontrol</b> belum diisi dokter. <button type="button" class="lnk" onclick="goTo('d5_iv')">Isi di langkah 4 &rsaquo;</button></div>
   <div class="zone nr lock" id="sched_zone" inert aria-disabled="true" aria-describedby="sched_lock">
     <div class="row">
       <div class="f s3"><label class="lab" for="d5_next">Kunjungan berikutnya</label><input class="in" type="date" id="d5_next"></div>
@@ -2181,32 +2257,32 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   <!-- C. 4 FAKTOR -->
   <div class="sec-label">C · Penilaian 4 Faktor → Treatment ADC <span class="hint">centang pemicu yang ada &amp; treatment dipilih</span></div>
   <table class="ff-table">
-    <thead><tr><th style="width:20%">Faktor</th><th style="width:32%">Pemicu (centang yang ada)</th><th style="width:48%">Treatment ADC (centang yang dipilih)</th></tr></thead>
+    <thead><tr><th style="width:20%">Faktor</th><th style="width:32%">Pemicu</th><th style="width:48%">Treatment ADC</th></tr></thead>
     <tbody>
       <tr>
         <td class="ff-fac"><span class="ff-badge f1">1</span>Sebum berlebih</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Kulit berminyak</label><label class="ck"><input type="checkbox"> Tanda hormonal</label><label class="ck"><input type="checkbox"> Diet tinggi GI (gula/karbo)</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> Microneedling RF</label><label class="ck"><input type="checkbox"> Metabolic Health</label><label class="ck"><input type="checkbox"> PCOS-Promi</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck ff-rx"><input type="checkbox"> Rx isotretinoin / spironolactone / pil KB</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah pemicu</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Kulit berminyak</label><label class="ck"><input type="checkbox"> Tanda hormonal</label><label class="ck"><input type="checkbox"> Diet tinggi GI (gula/karbo)</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah treatment</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> Microneedling RF</label><label class="ck"><input type="checkbox"> Metabolic Health</label><label class="ck"><input type="checkbox"> PCOS-Promi</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck ff-rx"><input type="checkbox"> Rx isotretinoin / spironolactone / pil KB</label></div></td>
       </tr>
       <tr>
         <td class="ff-fac"><span class="ff-badge f2">2</span>Pori tersumbat</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Komedo</label><label class="ck"><input type="checkbox"> Pori tersumbat</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> Deep Pore Cleansing (ekstraksi forceps)</label><label class="ck"><input type="checkbox"> Glow Peel</label><label class="ck"><input type="checkbox"> Dermapen 4</label><label class="ck ff-rx"><input type="checkbox"> Rx retinoid / azelaic</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah pemicu</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Komedo</label><label class="ck"><input type="checkbox"> Pori tersumbat</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah treatment</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> Deep Pore Cleansing (ekstraksi forceps)</label><label class="ck"><input type="checkbox"> Glow Peel</label><label class="ck"><input type="checkbox"> Dermapen 4</label><label class="ck ff-rx"><input type="checkbox"> Rx retinoid / azelaic</label></div></td>
       </tr>
       <tr>
         <td class="ff-fac"><span class="ff-badge f3">3</span>Bakteri tidak seimbang</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Lesi inflamasi</label><label class="ck"><input type="checkbox"> Pustul</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> Deep Pore Combo (IPL)</label><label class="ck ff-rx"><input type="checkbox"> Home: BPO + cuci muka lembut</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah pemicu</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Lesi inflamasi</label><label class="ck"><input type="checkbox"> Pustul</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah treatment</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> Deep Pore Combo (IPL)</label><label class="ck ff-rx"><input type="checkbox"> Home: BPO + cuci muka lembut</label></div></td>
       </tr>
       <tr>
         <td class="ff-fac"><span class="ff-badge f4">4</span>Imunitas / usus</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Keluhan pencernaan</label><label class="ck"><input type="checkbox"> Sensitivitas makanan</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> Food Detective (IgG)</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck"><input type="checkbox"> Metabolic Health</label><label class="ck"><input type="checkbox"> Suplemen maintenance</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah pemicu</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Keluhan pencernaan</label><label class="ck"><input type="checkbox"> Sensitivitas makanan</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah treatment</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> Food Detective (IgG)</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck"><input type="checkbox"> Metabolic Health</label><label class="ck"><input type="checkbox"> Suplemen maintenance</label></div></td>
       </tr>
       <tr>
         <td class="ff-fac"><span class="ff-badge fp">PIH</span>Bekas</td>
-        <td><div class="ff-list"><label class="ck"><input type="checkbox"> Merah (PIE)</label><label class="ck"><input type="checkbox"> Gelap (PIH)</label></div></td>
-        <td class="tx-cell"><span class="tx-hint">pilih pemicu dulu</span><div class="ff-list"><label class="ck"><input type="checkbox"> PicoSure Pro</label><label class="ck"><input type="checkbox"> Dermapen 4 + serum TXA</label><label class="ck"><input type="checkbox"> Excel-V</label><input class="tx-extra" placeholder="+ treatment lain (tulis bebas)"></div></td>
+        <td class="pem-cell"><input class="tx-extra ff-pemicu" placeholder="ketik pemicu"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah pemicu</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih dari daftar</button><div class="ff-list"><label class="ck"><input type="checkbox"> Merah (PIE)</label><label class="ck"><input type="checkbox"> Gelap (PIH)</label></div></td>
+        <td class="tx-cell"><input class="tx-extra" placeholder="ketik treatment lain"><button type="button" class="ff-tambah" onclick="faktorTambah(this)">+ Tambah treatment</button><button type="button" class="ff-buka" aria-expanded="false" onclick="faktorBuka(this)">Pilih treatment ADC</button><div class="ff-list"><label class="ck"><input type="checkbox"> PicoSure Pro</label><label class="ck"><input type="checkbox"> Dermapen 4 + serum TXA</label><label class="ck"><input type="checkbox"> Excel-V</label></div></td>
       </tr>
     </tbody>
   </table>
@@ -2215,16 +2291,19 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   <div class="imp-box"><strong>Tujuan utama:</strong> kendalikan peradangan sejak awal agar tidak terbentuk bekas. Jerawat = 4 akar penyebab yang ditangani paralel — bukan satu masalah permukaan.</div>
 
   <!-- D. TAHAP / PROTOKOL -->
-  <div class="sec-label gold">D · Tahap Perawatan &amp; Protokol <span class="hint">menentukan resep default + jadwal SleekFlow</span></div>
+  <div class="sec-label gold">D · Tahap Perawatan &amp; Protokol <span class="hint">disusun dokter</span></div>
+  <div class="subhead sg-lbl">Tahap berjalan sekarang</div>
   
   <div class="sev-grid">
-    <button type="button" class="sev-card s1" id="ac_sev-1" onclick="pickStage('acne',1)" aria-pressed="false"><span class="sev-tag">Tahap 1</span><span class="sev-desc">Bruntusan/komedo. Pembersihan + obat oles.</span></button>
-    <button type="button" class="sev-card s2" id="ac_sev-2" onclick="pickStage('acne',2)" aria-pressed="false"><span class="sev-tag">Tahap 2</span><span class="sev-desc">+ Excel V, Plazion, obat minum.</span></button>
-    <button type="button" class="sev-card s3" id="ac_sev-3" onclick="pickStage('acne',3)" aria-pressed="false"><span class="sev-tag">Tahap 3</span><span class="sev-desc">Bekas pasca-jerawat, ±3 bln. PicoSure / Excel V / Dermapen.</span></button>
-    <button type="button" class="sev-card s4" id="ac_sev-4" onclick="pickStage('acne',4)" aria-pressed="false"><span class="sev-tag">Tahap 4</span><span class="sev-desc">Maintenance: kulit bersih (3–6 bln). Cegah build-up.</span></button>
+    <button type="button" class="sev-card s1" id="ac_sev-1" onclick="pickStage('acne',1)" aria-pressed="false"><span class="sev-tag">Tahap 1</span></button>
+    <button type="button" class="sev-card s2" id="ac_sev-2" onclick="pickStage('acne',2)" aria-pressed="false"><span class="sev-tag">Tahap 2</span></button>
+    <button type="button" class="sev-card s3" id="ac_sev-3" onclick="pickStage('acne',3)" aria-pressed="false"><span class="sev-tag">Tahap 3</span></button>
+    <button type="button" class="sev-card s4" id="ac_sev-4" onclick="pickStage('acne',4)" aria-pressed="false"><span class="sev-tag">Tahap 4</span></button>
   </div>
 
-  <div class="pm-kosong" role="note"><b>Belum ada tahap yang dipilih.</b> Resep dan prosedur mengikuti tahap program, jadi bagian ini terisi setelah tahap ditentukan. <button type="button" onclick="pmKeTahap('acne')">Pilih tahap &rsaquo;</button></div>
+  <div class="susun" id="susun_acne"></div>
+
+  <div class="pm-kosong" role="note"><b>Belum ada perawatan yang disusun.</b> Rincian resep dan prosedur muncul di sini setelah perawatan dipilih per tahap. <button type="button" onclick="pmKeTahap('acne')">Susun tahap &rsaquo;</button></div>
   <div class="stage-block" id="ac_block-1">
     <div class="stage-head">TAHAP 1 · Prosedur + Obat Oles</div>
     <div class="stage-body">
@@ -2293,7 +2372,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
 
   <!-- E. RENCANA & TES -->
   <div class="sec-label">E · Rencana &amp; Tes</div>
-  <div class="qline"><span class="q">Tes diminta:</span><label class="ck"><input type="checkbox"> Food Detective (IgG)</label><label class="ck"><input type="checkbox"> Nutrigenomic</label><label class="ck"><input type="checkbox"> Panel hormon</label>
+  <div class="qline"><span class="q">Tes diminta:</span><label class="ck"><input type="checkbox"> Food Detective (IgG)</label><label class="ck"><input type="checkbox"> Nutrigenomic</label>
     <span class="q" style="margin-left:14px;">Hasil tes dibahas di:</span><input class="ln" placeholder="kontrol ke-…"></div>
 
   
@@ -2339,8 +2418,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   <div class="sec-label">B · Penilaian Klinis <span class="hint">dokter — nilai kesiapan kulit untuk laser</span></div>
   <div class="qline igaq"><span class="q">IGA Melasma:</span><span class="igamirror" id="igamir_melasma">belum dinilai</span><span class="mstat" id="igastatm_melasma"></span></div>
   <div class="igaseg igaseg-m" data-iga="me_iga" role="group" aria-label="Skor IGA Melasma"><button type="button" data-v="0" title="Clear" aria-pressed="false" onclick="setIGA('me_iga','0')"><b>0</b><em>Bersih</em></button><button type="button" data-v="1" title="Almost clear" aria-pressed="false" onclick="setIGA('me_iga','1')"><b>1</b><em>Hampir bersih</em></button><button type="button" data-v="2" title="Mild" aria-pressed="false" onclick="setIGA('me_iga','2')"><b>2</b><em>Ringan</em></button><button type="button" data-v="3" title="Moderate" aria-pressed="false" onclick="setIGA('me_iga','3')"><b>3</b><em>Sedang</em></button><button type="button" data-v="4" title="Severe" aria-pressed="false" onclick="setIGA('me_iga','4')"><b>4</b><em>Berat</em></button></div>
-  <div class="qline"><span class="q">Tipe melasma:</span><label class="ck"><input type="checkbox"> Epidermal</label><label class="ck"><input type="checkbox"> Dermal</label><label class="ck"><input type="checkbox"> Mixed</label><label class="ck"><input type="checkbox"> PIH pasca-acne</label><label class="ck"><input type="checkbox"> Lentigo/flek surya</label>
-    <span class="sub">Fitzpatrick sudah dinilai di langkah 2</span></div>
+  <div class="qline"><span class="q">Tipe melasma:</span><label class="ck"><input type="checkbox"> Epidermal</label><label class="ck"><input type="checkbox"> Dermal</label><label class="ck"><input type="checkbox"> Mixed</label><label class="ck"><input type="checkbox"> PIH pasca-acne</label><label class="ck"><input type="checkbox"> Lentigo/flek surya</label></div>
   
   
   <div class="qline"><span class="q">Foto klinis baseline diambil</span><span class="sub">(wajib — sumber kebenaran hasil)</span>
@@ -2361,15 +2439,18 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   </div>
 
   <!-- C. TAHAP / PROTOKOL -->
-  <div class="sec-label">C · Tahap Perawatan &amp; Protokol <span class="hint">menentukan resep default + jadwal SleekFlow</span></div>
+  <div class="sec-label">C · Tahap Perawatan &amp; Protokol <span class="hint">disusun dokter</span></div>
+  <div class="subhead sg-lbl">Tahap berjalan sekarang</div>
   
   <div class="sev-grid">
-    <button type="button" class="sev-card sP" id="me_sev-P" onclick="pickStage('melasma','P')" aria-pressed="false"><span class="sev-tag">Tahap A</span><span class="sev-name">Priming</span><span class="sev-desc">±1 bln. Persiapan kulit: peeling + krim. Nilai kesiapan laser.</span></button>
-    <button type="button" class="sev-card sA" id="me_sev-A" onclick="pickStage('melasma','A')" aria-pressed="false"><span class="sev-tag">Tahap B</span><span class="sev-name">Aktif (Bln 1–6)</span><span class="sev-desc">Wajib: peeling + krim + laser PicoSure. + injeksi/booster (bln 3).</span></button>
-    <button type="button" class="sev-card sM" id="me_sev-M" onclick="pickStage('melasma','M')" aria-pressed="false"><span class="sev-tag">Tahap C</span><span class="sev-name">Maintenance</span><span class="sev-desc">Seumur hidup (hormonal). Peeling + krim pencerah + laser sesekali.</span></button>
+    <button type="button" class="sev-card sP" id="me_sev-P" onclick="pickStage('melasma','P')" aria-pressed="false"><span class="sev-tag">Tahap A</span><span class="sev-name">Priming</span></button>
+    <button type="button" class="sev-card sA" id="me_sev-A" onclick="pickStage('melasma','A')" aria-pressed="false"><span class="sev-tag">Tahap B</span><span class="sev-name">Aktif (Bln 1–6)</span></button>
+    <button type="button" class="sev-card sM" id="me_sev-M" onclick="pickStage('melasma','M')" aria-pressed="false"><span class="sev-tag">Tahap C</span><span class="sev-name">Maintenance</span></button>
   </div>
 
-  <div class="pm-kosong" role="note"><b>Belum ada tahap yang dipilih.</b> Resep dan prosedur mengikuti tahap program, jadi bagian ini terisi setelah tahap ditentukan. <button type="button" onclick="pmKeTahap('melasma')">Pilih tahap &rsaquo;</button></div>
+  <div class="susun" id="susun_melasma"></div>
+
+  <div class="pm-kosong" role="note"><b>Belum ada perawatan yang disusun.</b> Rincian resep dan prosedur muncul di sini setelah perawatan dipilih per tahap. <button type="button" onclick="pmKeTahap('melasma')">Susun tahap &rsaquo;</button></div>
   <div class="stage-block" id="me_block-P">
     <div class="stage-head sP">TAHAP PRIMING (PERSIAPAN) · ±1 Bulan</div>
     <div class="stage-body">
@@ -2670,6 +2751,7 @@ function _v(id){var e=document.getElementById(id);return e?(e.value||'').trim():
 function _ck(id){var e=document.getElementById(id);return !!(e&&e.checked);}
 
 function openProg(p){
+  if(p==='acne'&&typeof faktorLainMuat==='function'){ try{ faktorLainMuat(); }catch(e){} }
   var o=document.getElementById('ovl_'+p); if(!o) return;
   var ctx=document.getElementById('ctx_'+p);
   if(ctx){
@@ -2727,6 +2809,9 @@ function initPmWizard(){
       var next=i<urut.length-1?('<button type="button" class="pri" onclick="pmGo(\''+p+'\','+urut[i+1]+')">'+_pmLabel(p,urut[i+1])+' &rsaquo;</button>')
                               :('<button type="button" class="pm-selesai" onclick="closeProg(\''+p+'\')">Selesai — tutup &amp; simpan</button>');
       nav.innerHTML=prev+next; wraps[n].appendChild(nav);
+      /* Hiperpigmentasi, Bagian 1: lembar kosong untuk diisi tulis tangan (uji coba di kertas) */
+      if(p==='melasma'&&i===0){ var ck=document.createElement('div'); ck.className='pk-bar';
+        ck.innerHTML='<button type="button" class="pk-btn" onclick="cetakBagianKosong(\''+p+'\','+n+')">Cetak lembar kosong bagian ini</button>'; wraps[n].insertBefore(ck,nav); }
     });
     pmGo(p, urut[0], true);
   });
@@ -2967,6 +3052,170 @@ document.addEventListener('keydown',function(e){
 /* ===== stage pickers, satu dispatcher untuk semua program ===== */
 window._stage={};
 /* dari keadaan-kosong bagian resep: lompat ke bagian yang memuat kartu tahap */
+/* ===== SUSUN TAHAP =====
+   Sumber kebenaran = isi blok tahap (label prosedur [data-n], baris resep [data-n]); matriks hanyalah cerminnya. */
+window._katalog={};
+var SUSUN_JENIS=[['p','Prosedur'],['o','Obat oles'],['m','Obat minum']];
+function _susunKunci(p){ return [].map.call(document.querySelectorAll('#ovl_'+p+' .sev-card'),function(c){ return c.id.split('sev-').pop(); }); }
+function _susunBlok(p,k){ return document.getElementById((p==='acne'?'ac':'me')+'_block-'+k); }
+function _susunBersih(t){ return String(t||'').replace(/\s+/g,' ').trim(); }
+function _susunTag(p,k){ var c=document.getElementById((p==='acne'?'ac':'me')+'_sev-'+k), t=c&&c.querySelector('.sev-tag'); return t?_susunBersih(t.textContent).replace(/^Tahap\s+/i,''):String(k); }
+function _susunBarisRx(j,n){
+  var tr=document.createElement('tr'), ph=(j==='m')?['obat minum','dosis','indikasi','durasi']:['cream / produk','jadwal','cara pakai','durasi'];
+  tr.setAttribute('data-saran-ok','1');
+  tr.innerHTML=ph.map(function(h){ return '<td><input class="td-input" placeholder="'+h+'"></td>'; }).join('');
+  if(n!=null){ tr.setAttribute('data-n',n); tr.querySelector('input').value=n; }
+  return tr;
+}
+/* elemen sebuah perawatan di blok tahap k (label prosedur / baris resep), atau null */
+function _susunItem(p,j,n,k){
+  var b=_susunBlok(p,k); if(!b) return null;
+  var kand=(j==='p')?b.querySelectorAll('.sg-p label[data-n]'):b.querySelectorAll('table.rx-table[data-j="'+j+'"] tbody tr[data-n]');
+  for(var i=0;i<kand.length;i++){ if(kand[i].getAttribute('data-n')===n) return kand[i]; }
+  return null;
+}
+function _susunAda(b){
+  if(b.querySelector('[data-n]')) return true;
+  var rx=b.querySelectorAll('table.rx-table tbody tr');
+  for(var i=0;i<rx.length;i++){ var c=rx[i].querySelector('input'); if(c&&(c.value||'').trim()) return true; }
+  return false;
+}
+function _susunSinkron(p){
+  var root=document.getElementById('ovl_'+p); if(!root||!root.getAttribute('data-susun')) return;
+  _susunKunci(p).forEach(function(k){
+    var b=_susunBlok(p,k); if(!b) return; var ada=_susunAda(b), kini=b.classList.contains('show');
+    b.classList.toggle('rencana', ada&&!kini);
+    var st=b.querySelector('.sg-st'); if(st) st.textContent=kini?'berjalan sekarang':(ada?'rencana tahap lain':'');
+  });
+  root.querySelectorAll('.susun .sg-row').forEach(function(row){
+    var j=row.getAttribute('data-j'), n=row.getAttribute('data-n');
+    row.querySelectorAll('button[data-k]').forEach(function(bt){ var on=!!_susunItem(p,j,n,bt.getAttribute('data-k')); bt.classList.toggle('on',on); bt.setAttribute('aria-pressed',on?'true':'false'); });
+  });
+}
+/* pasang / lepas satu perawatan di satu tahap */
+function susunSet(p,j,n,k,on,diam){
+  var b=_susunBlok(p,k); if(!b) return; n=_susunBersih(n); if(!n) return; k=String(k);
+  var ada=_susunItem(p,j,n,k);
+  if(on&&!ada){
+    if(j==='p'){ var l=document.createElement('label'); l.className='chk-item'; l.setAttribute('data-n',n);
+      var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=true; l.appendChild(cb); l.appendChild(document.createTextNode(' '+n));
+      cb.addEventListener('change',function(){ if(!cb.checked) susunSet(p,j,n,k,false); });
+      b.querySelector('.sg-p').appendChild(l);
+    } else { var tb=b.querySelector('table.rx-table[data-j="'+j+'"] tbody'), tr=_susunBarisRx(j,n), bebas=tb.querySelector('tr:not([data-n])');
+      tb.insertBefore(tr,bebas||null);
+      tr.querySelector('input').addEventListener('change',function(){ if(!_susunBersih(this.value)) susunSet(p,j,n,k,false); });
+      if(typeof initRxPick==='function'){ try{ initRxPick(); }catch(e){} }
+    }
+  } else if(!on&&ada){ ada.parentNode.removeChild(ada); }
+  if(diam) return;
+  if(on&&!(window._stage&&window._stage[p])) pickStage(p,isNaN(+k)?k:+k); else { _susunSinkron(p); if(typeof markProg==='function') markProg(p); }
+  if(typeof renderRxMirror==='function'){ try{ renderRxMirror(); }catch(e){} }
+}
+function _susunBaris(p,j,n){
+  var row=document.createElement('div'); row.className='sg-row'; row.setAttribute('data-j',j); row.setAttribute('data-n',n);
+  var nm=document.createElement('span'); nm.className='sg-n'; nm.textContent=n; row.appendChild(nm);
+  var g=document.createElement('span'); g.className='sg-k'; g.setAttribute('role','group'); g.setAttribute('aria-label','Tahap untuk '+n);
+  _susunKunci(p).forEach(function(k){ var bt=document.createElement('button'); bt.type='button'; bt.setAttribute('data-k',k); bt.setAttribute('aria-pressed','false');
+    bt.setAttribute('aria-label',n+' — Tahap '+_susunTag(p,k)); bt.textContent=_susunTag(p,k);
+    bt.onclick=function(){ susunSet(p,j,n,k,!_susunItem(p,j,n,k)); }; g.appendChild(bt); });
+  row.appendChild(g); return row;
+}
+/* pastikan sebuah nama ada di katalog + matriks (perawatan "lainnya", atau nama dari handoff lama) */
+function _susunPastikan(p,j,n){
+  n=_susunBersih(n); var kat=window._katalog[p]; if(!n||!kat) return null;
+  var grp=document.querySelector('#susun_'+p+' .sg-grp[data-j="'+j+'"]'); if(!grp) return null;
+  if(kat[j].indexOf(n)<0){ kat[j].push(n); var row=_susunBaris(p,j,n); grp.insertBefore(row,grp.querySelector('.sg-add')); return row; }
+  var rs=grp.querySelectorAll('.sg-row'); for(var i=0;i<rs.length;i++){ if(rs[i].getAttribute('data-n')===n) return rs[i]; }
+  return null;
+}
+function initSusun(){
+  ['acne','melasma'].forEach(function(p){
+    var root=document.getElementById('ovl_'+p), wadah=document.getElementById('susun_'+p); if(!root||!wadah||root.getAttribute('data-susun')) return;
+    /* nama katalog = nama perawatan saja: buang waktu pakai ("MALAM — "), frekuensi ("— sebulan sekali", "2–3x/mgg", "rutin"), penanda tahap ("(awal)", "(bln 3)") */
+    var nama=function(t){ t=_susunBersih(t).replace(/^(MALAM|PAGI(\s*&\s*SIANG)?|SIANG)\s*—\s*/i,'');
+      var lama; do{ lama=t; t=t.replace(/\s*\((bln \d+|\d+ mgg|awal|lanjut|opsional|permanen|sesuai respons|bila kering|ringan)\)\s*$/i,'').replace(/\s*(—\s*sebulan sekali|\d+–\d+x\/mgg|rutin|sesekali|periodik)\s*$/i,'').trim(); }while(t!==lama);
+      return t; };
+    var kat={p:[],o:[],m:[]}, tambah=function(j,t){ t=nama(t); if(!t) return; var ada=kat[j].some(function(x){ return x.toLowerCase()===t.toLowerCase(); }); if(!ada) kat[j].push(t); };
+    /* panen katalog dari markup lama — NAMA saja, tanpa jadwal/dosis baku */
+    root.querySelectorAll('.stage-block').forEach(function(b){
+      b.querySelectorAll('label.chk-item, label.ck').forEach(function(l){ tambah('p',l.textContent); });
+      b.querySelectorAll('table.rx-table').forEach(function(tb){ var oral=/Dosis/.test((tb.querySelector('thead')||{}).textContent||'');
+        tb.querySelectorAll('tbody tr').forEach(function(tr){ var i0=tr.querySelector('input'); if(i0) tambah(oral?'m':'o', i0.getAttribute('data-ph')||i0.getAttribute('placeholder')||''); }); });
+    });
+    /* nama polos yang sudah diwakili nama lebih lengkap dibuang ("Ekstraksi" vs "Ekstraksi komedo (…)", "Tretinoin" vs "Tretinoin 0.025–0.05%") — kecuali yang memang perawatan sendiri */
+    ['p','o','m'].forEach(function(j){ kat[j]=kat[j].filter(function(x){ if(/^(Excel V|Peeling)$/i.test(x)) return true;
+      return !kat[j].some(function(y){ return y!==x && y.toLowerCase().indexOf(x.toLowerCase()+' ')===0; }); }); });
+    window._katalog[p]=kat; root.setAttribute('data-susun','1');
+    /* blok tahap dibangun ulang kosong: prosedur + tabel obat oles + tabel obat minum (satu baris bebas) */
+    _susunKunci(p).forEach(function(k){
+      var b=_susunBlok(p,k); if(!b) return;
+      b.innerHTML='<div class="stage-head"><span class="sg-t">'+_hesc((typeof _tahapLabel==='function')?_tahapLabel(p,k):('Tahap '+k))+'</span><span class="sg-st"></span></div>'+
+        '<div class="stage-body"><div class="subhead">Prosedur</div><div class="chk-grid sg-p"></div><div class="sg-kos">Belum ada prosedur di tahap ini.</div>'+
+        '<div class="subhead">Obat oles</div><table class="rx-table" data-j="o"><thead><tr><th style="width:30%">Cream</th><th style="width:22%">Jadwal</th><th style="width:28%">Cara Pakai</th><th style="width:20%">Durasi</th></tr></thead><tbody></tbody></table>'+
+        '<div class="subhead">Obat minum</div><table class="rx-table" data-j="m"><thead><tr><th style="width:30%">Obat</th><th style="width:22%">Dosis</th><th style="width:28%">Indikasi</th><th style="width:20%">Durasi</th></tr></thead><tbody></tbody></table></div>';
+      b.querySelector('table[data-j="o"] tbody').appendChild(_susunBarisRx('o',null));
+      b.querySelector('table[data-j="m"] tbody').appendChild(_susunBarisRx('m',null));
+      b.addEventListener('input',function(){ _susunSinkron(p); });
+    });
+    /* matriks */
+    wadah.innerHTML='';
+    wadah.style.setProperty('--sgw',(_susunKunci(p).length*50)+'px');
+    SUSUN_JENIS.forEach(function(x){
+      var grp=document.createElement('div'); grp.className='sg-grp'; grp.setAttribute('data-j',x[0]);
+      grp.innerHTML='<div class="sg-gh"><span>'+x[1]+'</span><span>Tahap</span></div>';
+      kat[x[0]].forEach(function(n){ grp.appendChild(_susunBaris(p,x[0],n)); });
+      var add=document.createElement('div'); add.className='sg-add';
+      var inp=document.createElement('input'); inp.type='text'; inp.className='sg-lain'; inp.placeholder='lainnya — ketik nama'; inp.setAttribute('aria-label','Tambah '+x[1].toLowerCase()+' lain');
+      var bt=document.createElement('button'); bt.type='button'; bt.textContent='Tambah';
+      var tambahLain=function(){ var v=_susunBersih(inp.value); if(!v) return; var row=_susunPastikan(p,x[0],v); inp.value=''; if(row){ var f=row.querySelector('button'); if(f){ try{ f.focus(); }catch(e){} } } };
+      bt.onclick=tambahLain; inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tambahLain(); } });
+      add.appendChild(inp); add.appendChild(bt); grp.appendChild(add); wadah.appendChild(grp);
+    });
+    _susunSinkron(p);
+  });
+}
+/* susunan saat ini: [{tahap,label,prosedur[],oles[{nama,obat,jadwal,cara,durasi}],minum[...]}] — hanya tahap yang berisi */
+function _susunData(p){
+  var out=[]; if(!window._katalog[p]) return out;
+  _susunKunci(p).forEach(function(k){
+    var b=_susunBlok(p,k); if(!b) return;
+    var pros=[].map.call(b.querySelectorAll('.sg-p label[data-n]'),function(l){ return l.getAttribute('data-n'); });
+    var rx=function(j){ return [].map.call(b.querySelectorAll('table.rx-table[data-j="'+j+'"] tbody tr'),function(tr){ var c=tr.querySelectorAll('input'); if(c.length<4) return null;
+      var o={nama:tr.getAttribute('data-n')||'',obat:_susunBersih(c[0].value),jadwal:_susunBersih(c[1].value),cara:_susunBersih(c[2].value),durasi:_susunBersih(c[3].value)}; return o.obat?o:null; }).filter(Boolean); };
+    var ol=rx('o'), mi=rx('m');
+    if(pros.length||ol.length||mi.length) out.push({tahap:k,label:(typeof _tahapLabel==='function')?_tahapLabel(p,k):('Tahap '+k),prosedur:pros,oles:ol,minum:mi});
+  });
+  return out;
+}
+function susunKosong(p){
+  var root=document.getElementById('ovl_'+p); if(!root||!root.getAttribute('data-susun')) return;
+  root.querySelectorAll('.stage-block [data-n]').forEach(function(e){ e.parentNode.removeChild(e); });
+  _susunSinkron(p);
+}
+/* bangun kembali susunan dari data (buka ulang asesmen, uji) */
+function susunMuat(p,su){
+  if(!window._katalog[p]) return; susunKosong(p);
+  (su||[]).forEach(function(x){ var k=String(x.tahap);
+    (x.prosedur||[]).forEach(function(n){ _susunPastikan(p,'p',n); susunSet(p,'p',n,k,true,true); });
+    [['o','oles'],['m','minum']].forEach(function(y){ (x[y[1]]||[]).forEach(function(o){ var n=_susunBersih(o.nama), tr=null;
+      if(n){ _susunPastikan(p,y[0],n); susunSet(p,y[0],n,k,true,true); tr=_susunItem(p,y[0],n,k); }
+      else {   /* baris yang diketik bebas (bukan dari daftar): isi baris bebas yang masih kosong, atau tambah baris */
+        var b=_susunBlok(p,k), tb=b&&b.querySelector('table.rx-table[data-j="'+y[0]+'"]'); if(!tb||!_susunBersih(o.obat)) return;
+        var bebas=[].filter.call(tb.querySelectorAll('tbody tr:not([data-n])'),function(r){ var c0=r.querySelector('input'); return c0&&!_susunBersih(c0.value); })[0];
+        tr=bebas||((typeof tambahBarisRx==='function')?tambahBarisRx(tb):null);
+      }
+      if(tr){ var c=tr.querySelectorAll('input'); c[0].value=o.obat||n; c[1].value=o.jadwal||''; c[2].value=o.cara||''; c[3].value=o.durasi||''; } }); });
+  });
+  _susunSinkron(p);
+}
+/* teks ringkas untuk cetakan & ringkasan: "Tahap 1: Peeling, Tretinoin | Tahap 2: …" */
+function _susunTeks(su){
+  return (su||[]).map(function(x){ var isi=(x.prosedur||[]).concat((x.oles||[]).map(function(o){ return o.obat; }),(x.minum||[]).map(function(o){ return o.obat; }));
+    return (x.label||('Tahap '+x.tahap))+': '+isi.join(', '); }).join('  |  ');
+}
+function _susunSemua(pd){
+  return Object.keys(pd||{}).map(function(k){ var d=pd[k]||{}; return (d.susunan&&d.susunan.length)?((d.program||k)+' — '+_susunTeks(d.susunan)):''; }).filter(Boolean).join('\n');
+}
 function pmKeTahap(p){ var root=document.getElementById('ovl_'+p), k=root&&root.querySelector('.sev-card'), part=k&&k.closest('.pmpart'); var n=part?parseInt(part.getAttribute('data-part'),10):3;
   if(typeof pmGo==='function') pmGo(p,n); setTimeout(function(){ try{ if(k){ k.scrollIntoView({block:'center'}); k.focus(); } }catch(e){} },60); }
 function pickStage(prog,k){
@@ -2979,6 +3228,7 @@ function pickStage(prog,k){
     root.querySelectorAll('.stage-block').forEach(function(b){
       b.classList.toggle('show', b.id.split('_').pop()===('block-'+k));
     });
+    if(typeof _susunSinkron==='function') _susunSinkron(prog);
   } else {
     root.querySelectorAll('#'+(prog==='hair'?'hr':'sl')+'_stageBox .s').forEach(function(e){
       e.classList.toggle('on', e.getAttribute('data-s')===String(k));
@@ -2996,6 +3246,19 @@ function printProg(p){
   o.classList.add('printme'); window.print();
   setTimeout(function(){o.classList.remove('printme');},600);
 }
+/* cetak SATU bagian form program sebagai lembar kosong (isian yang sudah ada di layar tidak ikut tercetak) */
+function cetakBagianKosong(p,n){
+  var o=document.getElementById('ovl_'+p); if(!o) return;
+  var part=o.querySelector('.pmpart[data-part="'+n+'"]'); if(!part) return;
+  var jd=document.createElement('div'); jd.className='pk-judul';
+  jd.innerHTML='<b>'+_hesc((typeof PLABEL==='object'&&PLABEL[p])||p)+' — '+_hesc(_pmLabel(p,n))+'</b><span>Lembar isi tangan</span>'+
+    '<div class="pk-id"><span>Nama: ____________________________</span><span>No. RM: ______________</span><span>Tanggal: ____ / ____ / ________</span><span>Dokter: ________________________</span></div>';
+  part.insertBefore(jd,part.firstChild);
+  o.classList.add('printme','pk-bagian','pk-kosong'); part.classList.add('pk-on');
+  var beres=function(){ o.classList.remove('printme','pk-bagian','pk-kosong'); part.classList.remove('pk-on'); if(jd.parentNode) jd.parentNode.removeChild(jd); window.removeEventListener('afterprint',beres); };
+  window.addEventListener('afterprint',beres); setTimeout(beres,60000);
+  window.print();
+}
 function printAll(){
   var on=activeProgs();
   on.forEach(function(p){document.getElementById('ovl_'+p).classList.add('printme');});
@@ -3007,7 +3270,7 @@ function printAll(){
 var IVTEXT={'14':'2 minggu','21':'3 minggu','28':'4 minggu','35':'5 minggu','42':'6 minggu','49':'7-8 minggu'};
 function gateSched(){
   var iv=_v('d5_iv'), st=_v('d5_start');
-  var ok=!!(iv&&st);
+  var ok=!!iv;   /* dokter cukup menentukan RITME; tanggal mulai boleh kosong (= tanggal kunjungan, diatur perawat / CR) */
   var z=document.getElementById('sched_zone'), l=document.getElementById('sched_lock');
   if(z){ z.classList.toggle('lock',!ok);
     /* terkunci untuk SEMUA cara masuk: inert (mouse, keyboard, pembaca layar) + cadangan tabindex untuk browser tanpa inert */
@@ -3022,7 +3285,8 @@ function gateSched(){
   if(c&&iv&&!c.value) c.value='kontrol tiap '+IVTEXT[iv];
   if(ok){
     var n=document.getElementById('d5_next');
-    if(n&&!n.value){ var d=new Date(st+'T00:00:00'); d.setDate(d.getDate()+parseInt(iv,10)); n.value=_isoD(d); }
+    var dasar=st||_v('tgl')||_isoD(new Date());   /* tanggal mulai kosong -> dihitung dari tanggal kunjungan */
+    if(n&&!n.value){ var d=new Date(dasar+'T00:00:00'); if(!isNaN(d.getTime())){ d.setDate(d.getDate()+parseInt(iv,10)); n.value=_isoD(d); } }
   }
 }
 function _isoD(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
@@ -3040,7 +3304,8 @@ var PMSG={
 };
 function buildSchedule(){
   var iv=parseInt(_v('d5_iv'),10), st=_v('d5_start'), months=parseInt(_v('d5_months')||'3',10);
-  if(!iv||!st) return null;
+  if(!iv) return null;
+  if(!st){ st=_v('tgl')||new Date().toISOString().split('T')[0]; var ds=document.getElementById('d5_start'); if(ds) ds.value=st; }   /* tanggal mulai kosong -> tanggal kunjungan */
   var on=activeProgs(); if(!on.length) on=['acne'];
   var lead=on[0], start=new Date(st+'T00:00:00'), total=months*30, rows=[];
   function push(off,jenis,msg){rows.push({off:off,date:_addD(start,off),jenis:jenis,msg:msg});}
@@ -3060,7 +3325,7 @@ function buildSchedule(){
 }
 function generateSchedule(){
   var rows=buildSchedule(), tb=document.getElementById('schedBody');
-  if(!rows){ tb.innerHTML='<tr><td colspan="4" style="color:var(--ink)">Dokter belum mengisi ritme kontrol / tanggal mulai di langkah 4 (Resep, ritme & rencana).</td></tr>'; return; }
+  if(!rows){ tb.innerHTML='<tr><td colspan="4" style="color:var(--ink)">Dokter belum mengisi ritme kontrol di langkah 4 (Resep, ritme & rencana).</td></tr>'; return; }
   window._schedRows=rows;
   tb.innerHTML=rows.map(function(r){
     return '<tr><td>H+'+r.off+'</td><td>'+_fmtD(r.date)+'</td><td>'+r.jenis+'</td><td>'+r.msg+'</td></tr>';
@@ -3161,6 +3426,8 @@ function _nilaiAwal(e){
   return String(e.defaultValue||'').trim();
 }
 function _resetJalan(){
+  try{ if(typeof susunKosong==='function'){ susunKosong('acne'); susunKosong('melasma'); } }catch(e){}
+  try{ if(typeof _faktorPulih==='function') _faktorPulih(null); }catch(e){}   /* kolom ketik tambahan di tabel 4 faktor dibuang */
   try{ window._rbOverride=false; setTimeout(syncRisikoBekas,0); window._ttd=null; window._ttdTakBisa=false; _ttdStatus(''); window._isian={}; window._handoff=null; window._dibukaUlang=null; var cl=document.getElementById('d8_consent_lbl'); if(cl) cl.textContent=''; setTimeout(_icdChips,0); }catch(e){}
   var _dc=document.getElementById('terbit_done'); if(_dc) _dc.hidden=true;
   /* radio juga hanya dilepas centangnya — mengosongkan value-nya membuat Fitzpatrick
@@ -3180,10 +3447,14 @@ function _resetJalan(){
   setMode('awal');   /* reset = kembali ke kunjungan awal; ikut menutup palang handoff */
   try{ if(typeof _isiDokterDariHub==='function') _isiDokterDariHub(); }catch(e){}   /* dokter yang sedang masuk tetap terisi untuk pasien berikutnya */
   PROGS.forEach(markProg); gateSched();
+  /* setelah semua kolom dikosongkan: status blok tahap, matriks susun dan baris pilihan 4 faktor disegarkan */
+  try{ if(typeof _susunSinkron==='function'){ _susunSinkron('acne'); _susunSinkron('melasma'); } }catch(e){}
+  try{ document.querySelectorAll('#ovl_acne .ff-table td.ff-open').forEach(function(td){ td.classList.remove('ff-open'); var b=td.querySelector('.ff-buka'); if(b) b.setAttribute('aria-expanded','false'); }); if(typeof syncFaktor==='function') syncFaktor(); }catch(e){}
   var sb=document.getElementById('schedBody'); if(sb) sb.innerHTML='<tr><td colspan="4" style="color:var(--ink-muted)">Belum ada jadwal.</td></tr>';
 }
 window.addEventListener('load',function(){
   if(typeof updateIgaCards==='function') setTimeout(updateIgaCards,0);
+  if(typeof initSusun==='function') initSusun();   /* blok tahap dibangun ulang PALING AWAL: sebelum tombol ▾, penamaan aria, tambah-baris, wizard */
   if(typeof initRxPick==='function') initRxPick();
   if(typeof initAriaNama==='function') initAriaNama();
   if(typeof initYaTidak==='function') initYaTidak();
@@ -3207,20 +3478,146 @@ function _hv(id){var e=document.getElementById(id);return e?(e.value||'').trim()
    Sebelumnya D3 bisa diketik sendiri -> handoff berpotensi kontradiktif. */
 var RXSEL={acne:'#ovl_acne .rx-table tbody tr', melasma:'#ovl_melasma .rx-table tbody tr',
            hair:'#ovl_hair #hr_rxTable tbody tr'};
-/* Buka kolom treatment hanya untuk faktor yang pemicunya dicentang. */
+/* 4 faktor: baris ditandai aktif bila pemicunya diketik atau dicentang. Kolom treatment selalu terbuka
+   (dokter boleh menulis treatment lebih dulu); tombol daftar memuat jumlah pilihan. */
 function syncFaktor(){
   var root=document.getElementById('ovl_acne'); if(!root) return;
   root.querySelectorAll('.ff-table tbody tr').forEach(function(tr){
     var tds=tr.querySelectorAll('td'); if(tds.length<3) return;
     var ada=false;
     tds[1].querySelectorAll('input[type=checkbox]').forEach(function(c){ if(c.checked) ada=true; });
+    tds[1].querySelectorAll('.tx-extra').forEach(function(pt){ if((pt.value||'').trim()) ada=true; });
     tr.classList.toggle('tx-on', ada);
-    if(!ada){
-      tds[2].querySelectorAll('input[type=checkbox]').forEach(function(c){ c.checked=false; });
-      var ex=tr.querySelector('.tx-extra'); if(ex) ex.value='';
-    }
+    /* pilihan dari daftar -> baris sendiri, setelah yang diketik dokter dan sebelum tombol tambah */
+    [tds[1],tds[2]].forEach(function(td){
+      td.querySelectorAll('.ff-pilih').forEach(function(w){ w.parentNode.removeChild(w); });
+      var sebelum=td.querySelector('.ff-tambah')||td.querySelector('.ff-buka'); if(!sebelum) return;
+      td.querySelectorAll('.ff-list input[type=checkbox]:checked').forEach(function(c){
+        var lb=c.closest('label'), t=lb?lb.textContent.replace(/\s+/g,' ').trim():''; if(!t) return;
+        var w=document.createElement('div'); w.className='ff-lagi ff-pilih';
+        var sp=document.createElement('span'); sp.className='ff-pt'; sp.textContent=t;
+        var x=document.createElement('button'); x.type='button'; x.className='ff-hapus'; x.textContent='×'; x.setAttribute('aria-label','Hapus '+t);
+        x.onclick=function(){ c.checked=false; try{ c.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} syncFaktor(); if(typeof updateReq==='function') updateReq(); };
+        w.appendChild(sp); w.appendChild(x); td.insertBefore(w,sebelum);
+      });
+    });
+    [tds[1],tds[2]].forEach(function(td){ var b=td.querySelector('.ff-buka'); if(!b) return;
+      if(!b.getAttribute('data-l')) b.setAttribute('data-l',b.textContent);
+      b.textContent=b.getAttribute('data-l'); });   /* pilihan sudah tampil sebagai baris — tombol tidak perlu menghitungnya */
   });
 }
+/* tambah satu kolom ketik lagi di sel 4 faktor (pemicu / treatment bisa lebih dari satu per faktor) */
+function faktorTambah(b,nilai,diam){
+  var td=b.closest('td'); if(!td) return null; var pem=td.classList.contains('pem-cell');
+  var w=document.createElement('div'); w.className='ff-lagi';
+  var i=document.createElement('input'); i.className='tx-extra'+(pem?' ff-pemicu':''); i.placeholder=pem?'ketik pemicu lain':'ketik treatment lain';
+  i.setAttribute('aria-label',(pem?'Pemicu':'Treatment')+' tambahan'); if(nilai!=null) i.value=nilai;
+  var x=document.createElement('button'); x.type='button'; x.className='ff-hapus'; x.textContent='×'; x.setAttribute('aria-label','Hapus '+(pem?'pemicu':'treatment')+' ini');
+  x.onclick=function(){ w.parentNode.removeChild(w); syncFaktor(); if(typeof updateReq==='function') updateReq(); try{ b.focus(); }catch(e){} };
+  w.appendChild(i); w.appendChild(x); td.insertBefore(w,b);
+  if(!diam){ try{ i.focus(); }catch(e){} }
+  return i;
+}
+/* jumlah kolom ketik tambahan per sel: [[pemicu,treatment] per baris] — untuk potret form & buka ulang */
+function _faktorJumlah(){
+  return [].map.call(document.querySelectorAll('#ovl_acne .ff-table tbody tr'),function(tr){ var td=tr.querySelectorAll('td'); return [td[1]?td[1].querySelectorAll('.ff-lagi:not(.ff-pilih)').length:0, td[2]?td[2].querySelectorAll('.ff-lagi:not(.ff-pilih)').length:0]; });
+}
+function _faktorPulih(jml){
+  document.querySelectorAll('#ovl_acne .ff-table .ff-lagi:not(.ff-pilih)').forEach(function(w){ w.parentNode.removeChild(w); });
+  [].forEach.call(document.querySelectorAll('#ovl_acne .ff-table tbody tr'),function(tr,r){ var td=tr.querySelectorAll('td'), j=(jml||[])[r]||[0,0];
+    [1,2].forEach(function(c){ var b=td[c]&&td[c].querySelector('.ff-tambah'); for(var n=0;b&&n<(j[c-1]||0)&&n<20;n++) faktorTambah(b,'',true); }); });
+}
+/* memilih satu butir dari menu: barisnya muncul (syncFaktor), menu ditutup, fokus kembali ke tombolnya */
+document.addEventListener('change',function(ev){
+  var c=ev.target; if(!c||c.type!=='checkbox'||!c.checked||!c.closest) return;
+  var td=c.closest('#ovl_acne .ff-table td'); if(!td||!c.closest('.ff-list')||!td.classList.contains('ff-open')) return;
+  td.classList.remove('ff-open'); var b=td.querySelector('.ff-buka'); if(b){ b.setAttribute('aria-expanded','false'); try{ b.focus(); }catch(e){} }
+});
+/* ===== 4 FAKTOR: DAFTAR YANG BERTUMBUH =====
+   Pemicu / treatment yang diketik dokter ditambahkan ke daftar pilihan faktor itu untuk pasien berikutnya.
+   Disimpan saat Terbitkan: di perangkat (localStorage adc_faktor_lain) dan di hub (/api/daftar) supaya semua perangkat memakainya. */
+function _faktorLainBaca(){ try{ var d=JSON.parse(localStorage.getItem('adc_faktor_lain')||'[]'); return Array.isArray(d)?d:[]; }catch(e){ return []; } }
+function _faktorLainSimpan(d){ try{ localStorage.setItem('adc_faktor_lain',JSON.stringify(d.slice(0,400))); }catch(e){} }
+/* pasang butir-butir tambahan ke menu sel yang sesuai (sekali per butir; yang sudah ada di daftar dilewati) */
+function faktorLainPasang(daftar){
+  var rapi=function(t){ return String(t||'').replace(/\s+/g,' ').trim(); };
+  document.querySelectorAll('#ovl_acne .ff-table tbody tr').forEach(function(tr){
+    var td=tr.querySelectorAll('td'); if(td.length<3) return; var f=_faktorNama(td[0]);
+    [['pemicu',td[1]],['treatment',td[2]]].forEach(function(x){
+      var ls=x[1].querySelector('.ff-list'); if(!ls) return;
+      var ada=[].map.call(ls.querySelectorAll('label'),function(l){ return rapi(l.textContent).toLowerCase(); });
+      (daftar||[]).forEach(function(b){ var n=rapi(b&&b.n); if(!b||b.f!==f||b.j!==x[0]||n.length<2||ada.indexOf(n.toLowerCase())>=0) return;
+        var l=document.createElement('label'); l.className='ck ff-lain'; var c=document.createElement('input'); c.type='checkbox';
+        l.appendChild(c); l.appendChild(document.createTextNode(' '+n)); ls.appendChild(l); ada.push(n.toLowerCase()); });
+    });
+  });
+}
+/* butir tambahan yang tidak ada lagi di daftar dilepas dari menu (kecuali sedang dipilih di asesmen ini) */
+function _faktorLainRapikan(daftar){
+  var rapi=function(t){ return String(t||'').replace(/\s+/g,' ').trim().toLowerCase(); };
+  document.querySelectorAll('#ovl_acne .ff-table tbody tr').forEach(function(tr){
+    var td=tr.querySelectorAll('td'); if(td.length<3) return; var f=_faktorNama(td[0]);
+    [['pemicu',td[1]],['treatment',td[2]]].forEach(function(x){
+      x[1].querySelectorAll('label.ff-lain').forEach(function(l){ var c=l.querySelector('input'); if(c&&c.checked) return;
+        var ada=(daftar||[]).some(function(b){ return b.f===f&&b.j===x[0]&&rapi(b.n)===rapi(l.textContent); }); if(!ada) l.parentNode.removeChild(l); });
+    });
+  });
+}
+function _faktorLainKirim(butir,selesai){
+  try{ fetch(hubURL()+'/api/daftar',{method:'POST',headers:hubHdr(true),body:JSON.stringify({faktor:butir.map(function(b){ return {f:b.f,j:b.j,n:b.n}; })})})
+    .then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&j.ok&&selesai) selesai(); }).catch(function(){}); }catch(e){}
+}
+/* muat daftar: perangkat dulu (langsung), lalu hub bila tersambung & sudah masuk.
+   Daftar hub adalah ACUAN: butir bertanda s (sudah di hub) yang tidak ada lagi di hub = dihapus admin -> dibuang.
+   Butir tanpa tanda s (ditambah saat hub mati) tetap disimpan dan dikirim. */
+function faktorLainMuat(){
+  faktorLainPasang(_faktorLainBaca());
+  try{ if(typeof _hubOn==='undefined'||!_hubOn||!hubTok()) return;
+    fetch(hubURL()+'/api/daftar',{headers:hubHdr()}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+      var d=j&&j.daftar&&j.daftar.faktor; if(!Array.isArray(d)) return;
+      var kunci=function(b){ return [b.f,b.j,String(b.n).toLowerCase()].join('|'); }, diHub=d.map(kunci);
+      var tunda=_faktorLainBaca().filter(function(b){ return !b.s && diHub.indexOf(kunci(b))<0; });
+      var baru=d.map(function(b){ return {f:b.f,j:b.j,n:b.n,s:1}; }).concat(tunda);
+      _faktorLainSimpan(baru); _faktorLainRapikan(baru); faktorLainPasang(baru);
+      if(tunda.length) _faktorLainKirim(tunda,function(){ var l=_faktorLainBaca(); l.forEach(function(b){ b.s=1; }); _faktorLainSimpan(l); });
+    }).catch(function(){});
+  }catch(e){}
+}
+/* saat Terbitkan: kumpulkan ketikan dokter di tabel 4 faktor -> daftar perangkat + hub */
+function faktorLainCatat(){
+  var baru=[], rapi=function(t){ return String(t||'').replace(/\s+/g,' ').trim(); };
+  document.querySelectorAll('#ovl_acne .ff-table tbody tr').forEach(function(tr){
+    var td=tr.querySelectorAll('td'); if(td.length<3) return; var f=_faktorNama(td[0]);
+    tr.querySelectorAll('.tx-extra').forEach(function(i){ var n=rapi(i.value); if(n.length<2||n.length>80) return;
+      var j=i.classList.contains('ff-pemicu')?'pemicu':'treatment', sel=(j==='pemicu')?td[1]:td[2];
+      var ada=[].some.call(sel.querySelectorAll('.ff-list label'),function(l){ return rapi(l.textContent).toLowerCase()===n.toLowerCase(); });
+      if(!ada) baru.push({f:f,j:j,n:n}); });
+  });
+  if(!baru.length) return baru;
+  var lokal=_faktorLainBaca(), kunci=function(b){ return [b.f,b.j,String(b.n).toLowerCase()].join('|'); }, punya=lokal.map(kunci);
+  baru.forEach(function(b){ if(punya.indexOf(kunci(b))<0){ lokal.push({f:b.f,j:b.j,n:b.n}); punya.push(kunci(b)); } });
+  _faktorLainSimpan(lokal);
+  if(typeof _hubOn!=='undefined'&&_hubOn&&hubTok()){ var kb=baru.map(kunci);
+    _faktorLainKirim(baru,function(){ var l=_faktorLainBaca(); l.forEach(function(b){ if(kb.indexOf(kunci(b))>=0) b.s=1; }); _faktorLainSimpan(l); }); }
+  return baru;
+}
+window.addEventListener('load',function(){ setTimeout(faktorLainMuat,600); });
+/* buka / tutup daftar pilihan sebuah sel 4 faktor */
+function faktorBuka(b){
+  var td=b.closest('td'); if(!td) return; var buka=!td.classList.contains('ff-open');
+  td.classList.toggle('ff-open',buka); b.setAttribute('aria-expanded',buka?'true':'false');
+  if(buka){ var f=[].filter.call(td.querySelectorAll('.ff-list input'),function(i){ return !i.checked; })[0]; if(f){ try{ f.focus(); }catch(e){} } }
+}
+function _faktorTutupSemua(kecuali){
+  var ada=false;
+  document.querySelectorAll('#ovl_acne .ff-table td.ff-open').forEach(function(td){ if(td===kecuali) return; ada=true; td.classList.remove('ff-open'); var b=td.querySelector('.ff-buka'); if(b) b.setAttribute('aria-expanded','false'); });
+  return ada;
+}
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Escape') return; var td=document.querySelector('#ovl_acne .ff-table td.ff-open'); if(!td) return;
+  ev.stopPropagation(); ev.preventDefault(); _faktorTutupSemua(null); var b=td.querySelector('.ff-buka'); if(b){ try{ b.focus(); }catch(e){} }
+},true);
+document.addEventListener('click',function(ev){ var t=ev.target, td=(t&&t.closest)?t.closest('#ovl_acne .ff-table td'):null; _faktorTutupSemua(td); });
 function collectRx(){
   var out=[];
   PROGS.forEach(function(p){
@@ -3237,6 +3634,7 @@ function collectRx(){
   return out;
 }
 function renderRxMirror(){
+  try{ if(typeof _susunSinkron==='function'){ _susunSinkron('acne'); _susunSinkron('melasma'); } }catch(e){}   /* baris resep ditambah/dihapus -> status blok tahap ikut */
   if(typeof renderHamilModal==='function') renderHamilModal();   /* pita & tanda baris di dalam modal ikut status terbaru */
   var tb=document.getElementById('d4_rx'); if(!tb) return;
   var rx=collectRx(), hm=_pasienHamilMenyusui();
@@ -3297,6 +3695,7 @@ function _bawaKontrol(h){
     var cur=h.program_detail[p], old=pd[p]||{};
     if(!cur){ return; }   /* program tak lagi aktif hari ini — jangan dihidupkan lagi */
     if(!cur.tahap&&old.tahap){ cur.tahap=old.tahap; dibawa.push('tahap.'+p); }
+    if(!(cur.susunan||[]).length&&(old.susunan||[]).length){ cur.susunan=old.susunan; dibawa.push('susunan.'+p); }
     if(!(cur.isian||[]).length&&(old.isian||[]).length){
       cur.isian=old.isian; dibawa.push('program_detail.'+p); }
   });
@@ -3356,9 +3755,10 @@ function _faktorExtra(root){
   var out=[];
   root.querySelectorAll('tr').forEach(function(tr){
     var fk=tr.querySelector('td.ff-fac, td.fk'); if(!fk) return;
-    var ex=tr.querySelector('.tx-extra'); if(!ex) return;
-    var v=(ex.value||'').trim(); if(!v) return;
-    out.push('Faktor "'+_faktorNama(fk)+'" — treatment tambahan: '+v);
+    tr.querySelectorAll('.tx-extra').forEach(function(ex){
+      var v=(ex.value||'').trim(); if(!v) return;
+      out.push('Faktor "'+_faktorNama(fk)+'" — '+(ex.classList.contains('ff-pemicu')?'pemicu':'treatment tambahan')+': '+v);   /* pemicu yang diketik dokter / treatment di luar daftar */
+    });
   });
   return out;
 }
@@ -3414,6 +3814,7 @@ function _progDetail(){
         return;
       }
       if(e.classList&&e.classList.contains('tx-extra')) return;  /* ditangani _faktorExtra dengan konteks faktor */
+      if(e.classList&&e.classList.contains('sg-lain')) return;   /* kotak "lainnya" di susun-tahap: baru berarti setelah ditekan Tambah */
       var v=(e.value||'').trim(); if(!v) return;
       var lab=e.closest('.f')||e.closest('.field')||e.closest('.hcell')||e.closest('.qline');
       var key=lab?((lab.querySelector('label,.lab,.field-label,.q')||{}).textContent||''):'';
@@ -3425,8 +3826,9 @@ function _progDetail(){
         return; }
       catat('isi',key?key.replace(/\s+/g,' ').replace(/[:\s]+$/,'').trim():'Catatan',v);
     });
-    _faktorExtra(root).forEach(function(x){ isian.push(x); catat('isi','Treatment tambahan',x.replace(/^Faktor\s+/,'').replace(' — treatment tambahan:',':')); });
+    _faktorExtra(root).forEach(function(x){ isian.push(x); catat('isi',/ — pemicu: /.test(x)?'Pemicu (diketik)':'Treatment tambahan',x.replace(/^Faktor\s+/,'').replace(/ — (pemicu|treatment tambahan):/,':')); });
     out[p]={program:PLABEL[p], tahap:(window._stage&&window._stage[p])||'', isian:isian, rinci:rinci};
+    if(typeof _susunData==='function'){ var _su=_susunData(p); if(_su.length) out[p].susunan=_su; }   /* rencana per tahap yang disusun dokter */
     /* IGA: nilai hari ini + baseline yang dibawa terus dari kunjungan pertama,
        supaya delta selalu dihitung terhadap titik awal, bukan kunjungan sebelumnya. */
     var ig=(typeof igaData==='function')?igaData(p):null;
@@ -3509,7 +3911,7 @@ function handoffDocHTML(h){
   '<div class="flag"><b>Alergi / kontraindikasi</b>'+_hesc(alergi)+'</div>'+
   ((h.penerbitan&&!h.penerbitan.signoff_dokter)?'<div class="flag"><b>Perhatian</b>Diterbitkan tanpa sign-off dokter — konfirmasi ke dokter pemeriksa sebelum dijadikan acuan.</div>':'')+
   '<h2>Asesmen umum</h2><table>'+
-  r('Program',a.program)+r('Diagnosis',a.diagnosis)+r('Catatan dokter (diagnosis)',a.diagnosis_catatan)+r('ICD-10',_icdTeks(a.icd))+r('Derajat (IGA)',a.derajat)+r('Catatan klinis',a.hasil)+
+  r('Program',a.program)+r('Rencana tahapan',(typeof _susunSemua==='function')?_susunSemua(h.program_detail):'')+r('Diagnosis',a.diagnosis)+r('Catatan dokter (diagnosis)',a.diagnosis_catatan)+r('ICD-10',_icdTeks(a.icd))+r('Derajat (IGA)',a.derajat)+r('Catatan klinis',a.hasil)+
   (a.pemeriksaan?(r('Keadaan umum',a.pemeriksaan.umum)+r('Tipe kulit',a.pemeriksaan.tipe_kulit)+
     r('Fitzpatrick',a.pemeriksaan.fitzpatrick)+
     ((a.pemeriksaan.bb||a.pemeriksaan.tb)?r('BB / TB / IMT',[a.pemeriksaan.bb&&(a.pemeriksaan.bb+' kg'),a.pemeriksaan.tb&&(a.pemeriksaan.tb+' cm'),a.pemeriksaan.imt].filter(Boolean).join(' / ')):'')):'')+
@@ -3924,43 +4326,75 @@ function _pvProgHTML(judul,items,rinci,p,tanpaRx){
 /* sumber: objek program_detail (utuh) atau teks ringkas lama "Program [Tahap]: a · b  ||  …" (riwayat) */
 function _pvTemuan(v,tanpaRx){
   if(v && typeof v==='object'){
-    return Object.keys(v).map(function(k){ var d=v[k]||{}; var th=d.tahap?(' · '+((typeof _tahapLabel==='function')?_tahapLabel(k,d.tahap):('Tahap '+d.tahap))):''; return _pvProgHTML((d.program||k)+th, d.isian||[], d.rinci, k, !!tanpaRx); }).join('');
+    return Object.keys(v).map(function(k){ var d=v[k]||{}; var th=d.tahap?(' · '+((typeof _tahapLabel==='function')?_tahapLabel(k,d.tahap):('Tahap '+d.tahap))):''; var kartu=_pvProgHTML((d.program||k)+th, d.isian||[], d.rinci, k, !!tanpaRx);
+      if(d.susunan&&d.susunan.length){ var sh='<div class="pv-sub">Rencana tahapan</div><ul class="pv-ln pv-su">'+d.susunan.map(function(x){ return '<li><b>'+_hesc(x.label||('Tahap '+x.tahap))+'</b><span>'+_hesc(_susunTeks([x]).replace(/^[^:]*:\s*/,''))+'</span></li>'; }).join('')+'</ul>';
+        var ix=kartu.lastIndexOf('</div>'); if(ix>=0) kartu=kartu.slice(0,ix)+sh+kartu.slice(ix); }
+      return kartu; }).join('');
   }
   return String(v||'').split(/\s*\|\|\s*/).filter(Boolean).map(function(s){ var m=s.match(/^(.*?)(?:\s*\[(.+?)\])?:\s+(.*)$/); var jd=m?(m[1]+(m[2]?(' · '+m[2]):'')):s, isi=m?m[3]:'';
     var pk=''; if(m&&typeof PLABEL==='object') Object.keys(PLABEL).forEach(function(k){ if(PLABEL[k]===m[1]) pk=k; });
     return _pvProgHTML(jd, isi?isi.split(' · '):[], null, pk); }).join('');
 }
-function renderPrev(h,baru){
-  var box=document.getElementById('prev_box'), body=document.getElementById('prev_body');
-  if(!box||!body) return;
+/* isi sebuah asesmen (handoff) sebagai HTML baca-saja. Dipakai "Asesmen dokter sebelumnya" DAN panel Tinjau di langkah 5
+   (opsi.tinjau: asesmen HARI INI — tanpa riwayat & tanpa catatan sumber). */
+function _pvHTML(h,baru,opsi){
+  opsi=opsi||{};
   var a=h.asesmen||{}, E=_hesc;
   var tgl=a.tanggal?((typeof _tglID==='function'&&_tglID(a.tanggal))||a.tanggal):'';
   /* fakta singkat: sebaris di atas */
   var meta=[['Kunjungan ke-',h.kunjungan_ke],['Tanggal asesmen',tgl],['Dokter pemeriksa',a.dokter],['Program',a.program]].filter(function(r){return r[1];});
+  if(opsi.tinjau){ var ps=h.pasien||{}, siapa=[ps.nama, ps.rm?('RM '+ps.rm):''].filter(Boolean).join(' · '); meta.unshift(['Pasien', siapa||'(belum diisi)']); }   /* tinjauan: sebut pasiennya dulu */
   var alergi=a.alergi || (a.alergi_nihil?'Nihil (dikonfirmasi)':'');
   var resep=(a.resep||[]).filter(function(r){ return r&&(r.obat||r.jadwal||r.cara||r.durasi); });
   var teks=function(v){ return '<span class="pv-v">'+E(v)+'</span>'; };
   var rows=[['Diagnosis',a.diagnosis,'dx'],['Catatan dokter (diagnosis)',a.diagnosis_catatan],['Derajat (IGA)',a.derajat],['Catatan klinis',a.hasil],
-    ['Resep saat itu',resep.length?('<ol class="pv-rx">'+resep.map(function(r){ var d=[r.jadwal,r.cara,r.durasi].filter(Boolean).join(' · ');
+    [opsi.tinjau?'Resep hari ini':'Resep saat itu',resep.length?('<ol class="pv-rx">'+resep.map(function(r){ var d=[r.jadwal,r.cara,r.durasi].filter(Boolean).join(' · ');
         return '<li><b>'+E(r.obat||'—')+'</b>'+(d?('<span>'+E(d)+'</span>'):'')+'</li>'; }).join('')+'</ol>'):'','html'],
     ['Rencana & timeline',a.rencana],['Instruksi kontrol',a.instruksi_kontrol],
     ['Remarks',a.remarks],['Yang harus dihindari',a.hindari],['Kunjungan berikutnya',a.kunjungan_berikutnya?((typeof _tglID==='function'&&_tglID(a.kunjungan_berikutnya))||a.kunjungan_berikutnya):''],
     ['Temuan form program',(h.program_detail&&Object.keys(h.program_detail).length)?h.program_detail:'','prog',resep.length>0]
   ].filter(function(r){return r[1];});
-  (h.riwayat||[]).slice().reverse().forEach(function(v){
+  if(!opsi.tinjau) (h.riwayat||[]).slice().reverse().forEach(function(v){
     if(v.temuan_program) rows.push(['Temuan kunjungan ke-'+(v.kunjungan_ke||'?'), v.temuan_program,'prog']);
   });
+  if(opsi.tinjau){
+    var pmT=a.pemeriksaan||{}, icdT=(typeof _icdTeks==='function')?_icdTeks(a.icd):'';
+    if(icdT) rows.push(['ICD-10',icdT]); if(pmT.tipe_kulit) rows.push(['Tipe kulit',pmT.tipe_kulit]);
+    var urutT=['Diagnosis','ICD-10','Catatan dokter (diagnosis)','Derajat (IGA)','Tipe kulit','Catatan klinis','Temuan form program','Resep hari ini','Rencana & timeline','Instruksi kontrol','Kunjungan berikutnya','Remarks','Yang harus dihindari'];
+    rows=rows.map(function(r,i){ return [r,i]; }).sort(function(x,y){ var p=urutT.indexOf(x[0][0]), q=urutT.indexOf(y[0][0]); p=p<0?99:p; q=q<0?99:q; return (p-q)||(x[1]-y[1]); }).map(function(x){ return x[0]; });
+  }
   var isi=function(r){
     if(r[2]==='html') return r[1];
     if(r[2]==='prog'){ var html=_pvTemuan(r[1], !!r[3]); if(!html) return ''; return '<div class="pv-temuan">'+html+'</div>'; }
     return '<span class="pv-v'+(r[2]==='dx'?' pv-dx':'')+'">'+E(r[1])+'</span>';
   };
-  body.innerHTML =
-    (meta.length?('<div class="pv-meta">'+meta.map(function(r){ return '<div><span class="pv-k">'+E(r[0])+'</span><span class="pv-mv">'+E(r[1])+'</span></div>'; }).join('')+'</div>'):'')+
+  return (meta.length?('<div class="pv-meta">'+meta.map(function(r){ return '<div><span class="pv-k">'+E(r[0])+'</span><span class="pv-mv">'+E(r[1])+'</span></div>'; }).join('')+'</div>'):'')+
     (alergi?('<div class="pv-alg"><span class="pv-k">Alergi / kontraindikasi</span><span class="pv-v">'+E(alergi)+'</span></div>'):'')+
     '<div class="pv-list">'+rows.map(function(r){ var dalam=isi(r); if(r[2]==='prog'&&!dalam) return ''; return '<div class="pv-row"><span class="pv-k">'+E(r[0])+'</span>'+dalam+'</div>'; }).join('')+'</div>'+
-    '<div class="pv-src">'+(baru?'Baru diterbitkan dari asesmen di halaman ini.':'Dimuat dari berkas handoff kunjungan sebelumnya.')+'</div>';
+    (opsi.tinjau?'':('<div class="pv-src">'+(baru?'Baru diterbitkan dari asesmen di halaman ini.':'Dimuat dari berkas handoff kunjungan sebelumnya.')+'</div>'));
+}
+function renderPrev(h,baru){
+  var box=document.getElementById('prev_box'), body=document.getElementById('prev_body');
+  if(!box||!body) return;
+  body.innerHTML=_pvHTML(h,baru);
   box.style.display='block';
+}
+/* ===== TINJAU (langkah 5): dokter membaca ulang seluruh asesmen sebelum sign-off ===== */
+function renderTinjau(){
+  var el=document.getElementById('tinjau'), bar=document.getElementById('tinjau_bar'); if(!el) return;
+  var h; try{ h=buildHandoff(); }catch(e){ el.innerHTML='<div class="pv-src">Tinjauan belum bisa disusun.</div>'; return; }
+  var kurang=(typeof reqStatus==='function')?reqStatus().filter(function(x){ return !x.ok && x.go!=='d8_signoff'; }):[];
+  var kontrol=document.body.classList.contains('mode-kontrol');
+  var ubah=[['Identitas & alergi',0],['Pemeriksaan & diagnosis',1]].concat(kontrol?[]:[['Program & tahap',2]]).concat([['Resep, ritme & rencana',3]]);
+  if(bar){
+    bar.innerHTML=(kurang.length?('<div class="tj-kurang" role="status"><b>'+kurang.length+' butir wajib belum lengkap</b>'+
+        kurang.map(function(x){ return '<button type="button" data-go="'+_hesc(x.go)+'">'+_hesc(x.label)+'</button>'; }).join('')+'</div>')
+      :'<div class="tj-ok" role="status">Semua butir wajib terisi.</div>')+
+      '<div class="tj-ubah"><span>Ubah</span>'+ubah.map(function(x){ return '<button type="button" data-step="'+x[1]+'">'+_hesc(x[0])+'</button>'; }).join('')+'</div>';
+    bar.querySelectorAll('button[data-go]').forEach(function(b){ b.onclick=function(){ goTo(b.getAttribute('data-go')); }; });
+    bar.querySelectorAll('button[data-step]').forEach(function(b){ b.onclick=function(){ goStep(+b.getAttribute('data-step')); }; });
+  }
+  el.innerHTML=_pvHTML(h,null,{tinjau:true});
 }
 /* Metrik wajib per program — aturan yang sama dipakai di seluruh dokumen SOP.
    Sebelum merge, guard ini ada di masing-masing form program; jangan sampai hilang lagi. */
@@ -4018,7 +4452,7 @@ function reqStatus(){
     out.push({label:'Program dipilih',   ok:activeProgs().length>0,          go:'pb_acne'});
     metricStatus().forEach(function(m){ out.push(m); });
   }
-  out.push({label:'Ritme kontrol', ok:!!(_v('d5_iv')&&_v('d5_start')), go:'d5_iv'});
+  out.push({label:'Ritme kontrol', ok:!!_v('d5_iv'), go:'d5_iv'});
   /* bila hub hidup & minta pengguna: yang dihitung adalah tanda tangan PIN, bukan kotak centang */
   out.push({label:'Sign-off dokter', ok:(_hubOn&&window._hubLoginReq&&!window._ttdTakBisa)?!!window._ttd:_ck('d8_signoff'), go:'d8_signoff'});
   return out;
@@ -4075,6 +4509,44 @@ function renderK1ctx(){
     return '<span><b>'+_hesc(x[0])+':</b> '+_hesc(String(x[1]).slice(0,150))+'</span>';
   }).join('');
 }
+/* ===== DOKTER PEMERIKSA: dropdown =====
+   Sumber nama: aestheticdermacentre.com/pages/our-doctors (2026-12-07). Tambah/ubah nama di sini saja. */
+var ADC_DOKTER=['dr. Yogi Faldian, Sp.DVE','dr. Renata Yuliasari, Sp.DVE','dr. Erda Avriyanti, PhD, Sp.DVE','dr. Kamelia Utami S, Sp.DVE','dr. Nadila Ayu Karisa, Sp.DVE',
+  'dr. Keshia Amalia Mivina Mudia, Sp.DVE','dr. Syafira Andiani, Sp.DVE','dr. Stephanie Widjaja, SpDVE','dr. Nita Nurul Rachman, SpGK, AIFO-K','dr. Shiela Stefani, M.Gizi, SpGK, AIFO-K, FINEM','dr. Annisa Fauziah, Sp.GK, AIFO-K'];
+function _dokterNorm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+/* nama di daftar yang cocok dengan teks: sama persis, atau teks adalah awalan unik (>= 6 huruf) — "dr. Yogi" -> "dr. Yogi Faldian, Sp.DVE" */
+function _dokterCocok(v){
+  var n=_dokterNorm(v); if(!n) return '';
+  var sama=ADC_DOKTER.filter(function(d){ return _dokterNorm(d)===n; }); if(sama.length) return sama[0];
+  if(n.length<6) return '';
+  var awal=ADC_DOKTER.filter(function(d){ return _dokterNorm(d).indexOf(n+' ')===0; }); return awal.length===1?awal[0]:'';
+}
+function initDokterPilih(){
+  ['d1_dokter','k1_dokter'].forEach(function(id){
+    var inp=document.getElementById(id); if(!inp||document.getElementById(id+'_sel')) return;
+    var sel=document.createElement('select'); sel.className='in'; sel.id=id+'_sel';
+    sel.innerHTML='<option value="">Pilih dokter…</option>'+ADC_DOKTER.map(function(d){ return '<option>'+_hesc(d)+'</option>'; }).join('')+'<option value="__lain__">Lainnya — ketik nama</option>';
+    inp.parentNode.insertBefore(sel,inp);
+    var lab=document.querySelector('label[for="'+id+'"]'); if(lab) lab.setAttribute('for',sel.id);
+    inp.setAttribute('aria-label','Nama dokter (di luar daftar)'); inp.placeholder='ketik nama dokter'; inp.classList.add('dokter-lain');
+    var desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    var sinkron=function(){
+      var v=desc.get.call(inp).trim(), c=_dokterCocok(v);
+      if(!v){ if(sel.value!=='__lain__'||document.activeElement!==inp){ sel.value=''; inp.hidden=true; } return; }
+      if(c){ if(c!==v) desc.set.call(inp,c); sel.value=c; inp.hidden=true; } else { sel.value='__lain__'; inp.hidden=false; }
+    };
+    /* nilai yang diisi program (hub, Form 1, handoff, buka ulang, reset) ikut menggerakkan dropdown */
+    Object.defineProperty(inp,'value',{configurable:true,get:function(){ return desc.get.call(this); },set:function(v){ desc.set.call(this,v==null?'':v); sinkron(); }});
+    sel.addEventListener('change',function(){
+      if(sel.value==='__lain__'){ desc.set.call(inp,''); inp.hidden=false; try{ inp.focus(); }catch(e){} }
+      else { desc.set.call(inp,sel.value); inp.hidden=true; }
+      ['input','change'].forEach(function(t){ var ev; try{ ev=new Event(t,{bubbles:true}); }catch(e){ ev=document.createEvent('Event'); ev.initEvent(t,true,true); } inp.dispatchEvent(ev); });
+    });
+    inp.addEventListener('blur',function(){ var c=_dokterCocok(desc.get.call(inp)); if(c) inp.value=c; });   /* ketikan yang ternyata ada di daftar -> pindah ke pilihan daftar */
+    inp.hidden=true; sinkron();
+  });
+}
+window.addEventListener('DOMContentLoaded',initDokterPilih);
 function goTo(id){
   /* di mode kontrol, tombol program di D2 tersembunyi — arahkan ke kembarannya di K1 */
   if(_mode==='kontrol' && id.indexOf('pb_')===0){ var alt='pb2_'+id.slice(3);
@@ -4083,6 +4555,7 @@ function goTo(id){
     if(document.body.classList.contains('identitas-ringkas')) toggleIdentitas(true);
   }
   var e=document.getElementById(id); if(!e) return;
+  var _es=document.getElementById(id+'_sel'); if(_es&&e.hidden) e=_es;   /* kolom yang tampil sebagai dropdown (dokter) */
   e.scrollIntoView({behavior:'smooth',block:'center'});
   e.classList.add('hl-target'); setTimeout(function(){e.classList.remove('hl-target');},1800);
   if(e.focus) try{e.focus({preventScroll:true});}catch(err){}
@@ -4197,11 +4670,11 @@ function initRxSaran(){
       tr.setAttribute('data-saran-ok','1');
       if(!ph[0]) return;
       var sr=document.createElement('tr'); sr.className='rx-saran';
-      sr.innerHTML='<td colspan="4"><span class="rs-l">Saran protokol</span><b>'+_esc(ph[0])+'</b>'+
-        ph.slice(1).filter(Boolean).map(function(x){ return ' · '+_esc(x); }).join('')+
+      /* masukan dokter (Des 2026): hanya NAMA obat yang ditawarkan — jadwal, cara pakai & durasi tidak baku, ditulis dokter sendiri */
+      sr.innerHTML='<td colspan="4"><span class="rs-l">Pilihan</span><b>'+_esc(ph[0])+'</b>'+
         '<button type="button" class="rs-pakai">Pakai</button></td>';
       sr.querySelector('.rs-pakai').onclick=function(){
-        ins.forEach(function(i,k){ if(ph[k]) i.value=ph[k]; i.dispatchEvent(new Event('input',{bubbles:true})); });
+        ins[0].value=ph[0]; ins[0].dispatchEvent(new Event('input',{bubbles:true}));
         ins[0].dispatchEvent(new Event('change',{bubbles:true}));
         try{ ins[1].focus(); }catch(e){}
       };
@@ -4405,7 +4878,7 @@ function issueHandoff(){
   var w=[];
   if(!_ck('d8_signoff')) w.push('Dokter belum menandai "Asesmen selesai" (langkah 5 · Sign-off dokter) — handoff berisi diagnosis, resep & rencana.');
   metricWarnings().forEach(function(m){ w.push('Metrik wajib: '+m); });
-  if(_v('d5_iv') && _v('d5_start') && !(window._schedRows&&window._schedRows.length))
+  if(_v('d5_iv') && !(window._schedRows&&window._schedRows.length))
     w.push('Jadwal belum di-generate (langkah 6 · Penjadwalan) — handoff ini tidak akan memuat jadwal kontrol.');
   if(!a.diagnosis && !a.hasil) w.push('Diagnosis / hasil asesmen masih kosong.');
   if(!a.alergi && !a.alergi_nihil) w.push('Alergi / kontraindikasi belum dikonfirmasi.');
@@ -4535,6 +5008,7 @@ function unduhHandoffJSON(){
 }
 function _issueLanjut(h,a){
   try{ h._form=_formSnap(); }catch(e){ console.warn('potret form gagal',e); }   /* untuk "Buka asesmen tersimpan" */
+  try{ if(typeof faktorLainCatat==='function') faktorLainCatat(); }catch(e){}   /* pemicu/treatment yang diketik -> daftar pilihan berikutnya */
   window._dibukaUlang=null;
   function set(id,val){var e=document.getElementById(id); if(e&&val&&!e.value) e.value=val;}
   set('h_owner', a.dokter);
@@ -4696,12 +5170,15 @@ function muatIntakeHub(){
 }
 /* ===== BUKA ASESMEN TERSIMPAN (potret form di handoff) ===== */
 function _formKontrol(){ return [].filter.call(document.querySelectorAll('input,textarea,select'),function(e){
-  return e.type!=='file' && !e.closest('.mdlg-bg') && !e.closest('#ldlg') && !/^(cfg_|ldlg_|mdlg_)/.test(e.id||''); }); }
+  return e.type!=='file' && !e.closest('.mdlg-bg') && !e.closest('#ldlg') && !/^(cfg_|ldlg_|mdlg_)/.test(e.id||'') && !/_sel$/.test(e.id||'') && !(e.closest&&e.closest('label.ff-lain')); }); }   /* *_sel = dropdown tampilan, nilainya ada di input pasangannya */
 function _rxTabel(){ return [].slice.call(document.querySelectorAll('table.rx-table, #hr_rxTable')); }
 function _formSnap(){
   var polos=function(o){ if(!o) return null; var c=JSON.parse(JSON.stringify(o)); delete c._form; return c; };
   return { v:1, waktu:new Date().toISOString(), mode:_mode, stage:JSON.parse(JSON.stringify(window._stage||{})),
     rx:_rxTabel().map(function(t){ return t.querySelectorAll('tbody tr:not(.rx-saran)').length; }),
+    susun:(typeof _susunData==='function')?{acne:_susunData('acne'),melasma:_susunData('melasma')}:null,
+    faktor:(typeof _faktorJumlah==='function')?_faktorJumlah():null,
+    faktorLain:[].map.call(document.querySelectorAll('#ovl_acne .ff-table label.ff-lain input:checked'),function(c){ var tr=c.closest('tr'), td=c.closest('td'); return {f:_faktorNama(tr.querySelector('td')),j:td.classList.contains('pem-cell')?'pemicu':'treatment',n:c.closest('label').textContent.replace(/\s+/g,' ').trim()}; }),
     isi:_formKontrol().map(function(e){ return (e.type==='checkbox'||e.type==='radio')?(e.checked?1:0):e.value; }),
     jadwal:!!(window._schedRows&&window._schedRows.length), jadwalSimpan:!!window._schedSaved,
     intake:polos(window._intake), prev:polos(window._prevHandoff), ttd:window._ttd||null, ttdTakBisa:window._ttdTakBisa||null };
@@ -4716,7 +5193,12 @@ function bukaAsesmen(h){
   window._memulihkan=true;
   try{
     _resetJalan();
-    /* baris resep tambahan dulu, supaya urutan kolom sama dengan saat dipotret */
+    /* susunan tahap dulu (label prosedur & baris resep per tahap), lalu baris resep tambahan — supaya urutan kolom sama dengan saat dipotret */
+    if(s.susun&&typeof susunMuat==='function'){ Object.keys(s.susun).forEach(function(p){ try{ susunMuat(p,s.susun[p]); }catch(e){} }); }
+    if(s.faktor&&typeof _faktorPulih==='function'){ try{ _faktorPulih(s.faktor); }catch(e){} }
+    if(s.faktorLain&&s.faktorLain.length&&typeof faktorLainPasang==='function'){ try{ faktorLainPasang(s.faktorLain);   /* butir yang dulu dipilih dipastikan ada, lalu dicentang lagi */
+      s.faktorLain.forEach(function(b){ document.querySelectorAll('#ovl_acne .ff-table tbody tr').forEach(function(tr){ var td=tr.querySelectorAll('td'); if(td.length<3||_faktorNama(td[0])!==b.f) return;
+        [].forEach.call((b.j==='pemicu'?td[1]:td[2]).querySelectorAll('label.ff-lain'),function(l){ if(l.textContent.replace(/\s+/g,' ').trim()===b.n) l.querySelector('input').checked=true; }); }); }); }catch(e){} }
     _rxTabel().forEach(function(t,i){ var mau=(s.rx||[])[i]||0, jaga=0; while(t.querySelectorAll('tbody tr:not(.rx-saran)').length<mau && jaga++<40){ if(!tambahBarisRx(t)) break; } });
     var k=_formKontrol(), cocok=(k.length===s.isi.length);
     if(cocok) k.forEach(function(e,i){ var v=s.isi[i]; if(e.type==='checkbox'||e.type==='radio') e.checked=!!v; else e.value=(v==null?'':v); });
@@ -5171,7 +5653,7 @@ function consentHTML(c){
    Navigasi tampilan saja. Field tidak dilepas dari DOM, jadi buildHandoff(),
    reqStatus(), metricWarnings(), dan palang handoff tetap membaca semuanya
    walau langkahnya sedang tidak tampil. */
-var RAIL=['Identitas & handoff','Pemeriksaan & diagnosis','Program','Resep, ritme & rencana','Sign-off dokter','Penjadwalan & terbit'];
+var RAIL=['Identitas & handoff','Pemeriksaan & diagnosis','Program','Resep, ritme & rencana','Tinjau & sign-off','Penjadwalan & terbit'];
 var _step=0;
 function tbMenu(open){
   var m=document.getElementById('tbmenu'), b=document.getElementById('tb_more'); if(!m||!b) return;
@@ -5195,6 +5677,7 @@ function goStep(i){
   st.forEach(function(e,k){ e.classList.toggle('on',k===_step); });
   document.querySelectorAll('#rail button').forEach(function(b,k){ b.classList.toggle('on',k===_step); if(k===_step) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
   if(_step===5&&typeof renderSerahRingkas==='function') renderSerahRingkas();
+  if(_step===4&&typeof renderTinjau==='function'){ try{ renderTinjau(); }catch(e){} }
   if(_step>=4){ var dd=document.getElementById('d8_dokter'); if(dd&&!dd.value.trim()){ var nmD=_dokterKini()||((window._hubUser&&window._hubUser.peran==='dokter')?(window._hubUser.nama||window._hubUser.id):''); if(nmD) dd.value=nmD; } }
   window.scrollTo({top:0,behavior:'smooth'});
   /* fokus ikut pindah ke judul langkah baru (tombol Lanjut yang tadi difokus sudah tersembunyi) */
@@ -5230,12 +5713,13 @@ function _psProgram(p){
   root.querySelectorAll('.ff-table tbody tr').forEach(function(tr){
     var td=tr.querySelectorAll('td'); if(td.length<3) return;
     var pem=[].map.call(td[1].querySelectorAll('input:checked'),_psLab).filter(Boolean);
+    var ketik=[].map.call(td[1].querySelectorAll('.tx-extra'),function(pk){ return (pk.value||'').trim(); }).filter(Boolean); pem=ketik.concat(pem);   /* pemicu yang diketik dokter (bisa lebih dari satu) */
     if(pem.length) g.penyebab.push(_faktorNama(td[0])+': '+pem.map(_psKecil).join(', '));
     [].forEach.call(td[2].querySelectorAll('input[type=checkbox]:checked'),function(c){ var t=_psLab(c); if(t) g.klinik.push(t); });
   });
   root.querySelectorAll('.stage-block.show input[type=checkbox]:checked, .blk.show input[type=checkbox]:checked').forEach(function(c){
     if(c.closest('.ff-table')) return; var t=_psLab(c); if(t) g.klinik.push(t); });
-  _faktorExtra(root).forEach(function(x){ g.klinik.push(x.replace(/^Faktor "([^"]*)" — treatment tambahan: /,'$1: ')); });
+  _faktorExtra(root).forEach(function(x){ if(/ — treatment tambahan: /.test(x)) g.klinik.push(x.replace(/^Faktor "([^"]*)" — treatment tambahan: /,'$1: ')); });
   root.querySelectorAll('label.consent-item input:checked').forEach(function(c){ var t=_psLab(c); if(t) g.edukasi.push(t); });
   root.querySelectorAll('.sec').forEach(function(sec){
     var hd=sec.querySelector('.sech'); if(!hd||!/Edukasi/i.test(hd.textContent)) return;
@@ -5277,7 +5761,8 @@ function _lembarCetak(){
     return '<div class="ps-prog"><div class="ps-ph"><b>'+E(d.program||p)+'</b>'+(g.tahap?('<span class="ps-tag">'+(/^(Fase|Tahap)/.test(g.tahap)?'':'Tahap ')+E(g.tahap)+'</span>'):'')+
       (ig?('<span class="ps-ig">'+ig+'</span>'):'')+'</div>'+
       (kol.length?('<div class="ps-pc c'+kol.length+'">'+kol.map(function(x){ return '<div><h4>'+E(x[0])+'</h4>'+ul(x[1])+'</div>'; }).join('')+'</div>')
-                 :('<div class="ps-tx">'+(dibawa?'Melanjutkan rencana perawatan dari kunjungan sebelumnya — tindakan hari ini tercatat di Evaluasi kunjungan ini.':'Belum ada tindakan yang dicentang di form program.')+'</div>'))+'</div>';
+                 :('<div class="ps-tx">'+(dibawa?'Melanjutkan rencana perawatan dari kunjungan sebelumnya — tindakan hari ini tercatat di Evaluasi kunjungan ini.':'Belum ada tindakan yang dicentang di form program.')+'</div>'))+
+      ((d.susunan&&d.susunan.length)?('<div class="ps-tx ps-su"><b>Rencana tahapan:</b> '+E(_susunTeks(d.susunan))+'</div>'):'')+'</div>';
   }).join('');
   var rx=(a.resep||[]).length?('<table class="ps-t"><tr><th>Obat / krim</th><th>Jadwal</th><th>Cara pakai</th><th>Durasi</th></tr>'+
     a.resep.map(function(r){return '<tr><td>'+E(r.obat)+'</td><td>'+E(r.jadwal)+'</td><td>'+E(r.cara)+'</td><td>'+E(r.durasi)+'</td></tr>';}).join('')+'</table>'):'';
@@ -5343,7 +5828,10 @@ function cetakSemua(){
     try{ if(typeof _oldGoTo==='function') return _oldGoTo(id); }catch(e){ if(el&&el.focus) el.focus(); }
   };
 })();
-window.addEventListener('load',function(){ buildRail(); goStep(0); });
+window.addEventListener('load',function(){ buildRail(); goStep(0);
+  /* catatan/pantangan/sign-off diisi di langkah yang sama dengan tinjauan -> tinjauan ikut diperbarui */
+  var s5=document.querySelector('.step[data-step="4"]'); if(s5) s5.addEventListener('change',function(){ if(typeof renderTinjau==='function'){ try{ renderTinjau(); }catch(e){} } });
+});
 
 /* IMT = berat(kg) / tinggi(m)^2 — dihitung, bukan diketik, supaya tidak ada
    salah hitung manual. Kosong bila salah satu belum diisi atau nilainya janggal. */
