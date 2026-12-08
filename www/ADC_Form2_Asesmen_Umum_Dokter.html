@@ -2751,6 +2751,7 @@ function _v(id){var e=document.getElementById(id);return e?(e.value||'').trim():
 function _ck(id){var e=document.getElementById(id);return !!(e&&e.checked);}
 
 function openProg(p){
+  if(p==='acne'&&typeof faktorLainMuat==='function'){ try{ faktorLainMuat(); }catch(e){} }
   var o=document.getElementById('ovl_'+p); if(!o) return;
   var ctx=document.getElementById('ctx_'+p);
   if(ctx){
@@ -3502,7 +3503,7 @@ function syncFaktor(){
     });
     [tds[1],tds[2]].forEach(function(td){ var b=td.querySelector('.ff-buka'); if(!b) return;
       if(!b.getAttribute('data-l')) b.setAttribute('data-l',b.textContent);
-      var n=td.querySelectorAll('.ff-list input[type=checkbox]:checked').length; b.textContent=b.getAttribute('data-l')+(n?(' · '+n+' dipilih'):''); });
+      b.textContent=b.getAttribute('data-l'); });   /* pilihan sudah tampil sebagai baris — tombol tidak perlu menghitungnya */
   });
 }
 /* tambah satu kolom ketik lagi di sel 4 faktor (pemicu / treatment bisa lebih dari satu per faktor) */
@@ -3532,6 +3533,55 @@ document.addEventListener('change',function(ev){
   var td=c.closest('#ovl_acne .ff-table td'); if(!td||!c.closest('.ff-list')||!td.classList.contains('ff-open')) return;
   td.classList.remove('ff-open'); var b=td.querySelector('.ff-buka'); if(b){ b.setAttribute('aria-expanded','false'); try{ b.focus(); }catch(e){} }
 });
+/* ===== 4 FAKTOR: DAFTAR YANG BERTUMBUH =====
+   Pemicu / treatment yang diketik dokter ditambahkan ke daftar pilihan faktor itu untuk pasien berikutnya.
+   Disimpan saat Terbitkan: di perangkat (localStorage adc_faktor_lain) dan di hub (/api/daftar) supaya semua perangkat memakainya. */
+function _faktorLainBaca(){ try{ var d=JSON.parse(localStorage.getItem('adc_faktor_lain')||'[]'); return Array.isArray(d)?d:[]; }catch(e){ return []; } }
+function _faktorLainSimpan(d){ try{ localStorage.setItem('adc_faktor_lain',JSON.stringify(d.slice(0,400))); }catch(e){} }
+/* pasang butir-butir tambahan ke menu sel yang sesuai (sekali per butir; yang sudah ada di daftar dilewati) */
+function faktorLainPasang(daftar){
+  var rapi=function(t){ return String(t||'').replace(/\s+/g,' ').trim(); };
+  document.querySelectorAll('#ovl_acne .ff-table tbody tr').forEach(function(tr){
+    var td=tr.querySelectorAll('td'); if(td.length<3) return; var f=_faktorNama(td[0]);
+    [['pemicu',td[1]],['treatment',td[2]]].forEach(function(x){
+      var ls=x[1].querySelector('.ff-list'); if(!ls) return;
+      var ada=[].map.call(ls.querySelectorAll('label'),function(l){ return rapi(l.textContent).toLowerCase(); });
+      (daftar||[]).forEach(function(b){ var n=rapi(b&&b.n); if(!b||b.f!==f||b.j!==x[0]||n.length<2||ada.indexOf(n.toLowerCase())>=0) return;
+        var l=document.createElement('label'); l.className='ck ff-lain'; var c=document.createElement('input'); c.type='checkbox';
+        l.appendChild(c); l.appendChild(document.createTextNode(' '+n)); ls.appendChild(l); ada.push(n.toLowerCase()); });
+    });
+  });
+}
+/* muat daftar: perangkat dulu (langsung), lalu hub bila tersambung & sudah masuk */
+function faktorLainMuat(){
+  faktorLainPasang(_faktorLainBaca());
+  try{ if(typeof _hubOn==='undefined'||!_hubOn||!hubTok()) return;
+    fetch(hubURL()+'/api/daftar',{headers:hubHdr()}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+      var d=j&&j.daftar&&j.daftar.faktor; if(!Array.isArray(d)) return;
+      var lokal=_faktorLainBaca(), kunci=function(b){ return [b.f,b.j,String(b.n).toLowerCase()].join('|'); }, punya=lokal.map(kunci);
+      d.forEach(function(b){ if(punya.indexOf(kunci(b))<0){ lokal.push({f:b.f,j:b.j,n:b.n}); punya.push(kunci(b)); } });
+      _faktorLainSimpan(lokal); faktorLainPasang(lokal);
+    }).catch(function(){});
+  }catch(e){}
+}
+/* saat Terbitkan: kumpulkan ketikan dokter di tabel 4 faktor -> daftar perangkat + hub */
+function faktorLainCatat(){
+  var baru=[], rapi=function(t){ return String(t||'').replace(/\s+/g,' ').trim(); };
+  document.querySelectorAll('#ovl_acne .ff-table tbody tr').forEach(function(tr){
+    var td=tr.querySelectorAll('td'); if(td.length<3) return; var f=_faktorNama(td[0]);
+    tr.querySelectorAll('.tx-extra').forEach(function(i){ var n=rapi(i.value); if(n.length<2||n.length>80) return;
+      var j=i.classList.contains('ff-pemicu')?'pemicu':'treatment', sel=(j==='pemicu')?td[1]:td[2];
+      var ada=[].some.call(sel.querySelectorAll('.ff-list label'),function(l){ return rapi(l.textContent).toLowerCase()===n.toLowerCase(); });
+      if(!ada) baru.push({f:f,j:j,n:n}); });
+  });
+  if(!baru.length) return baru;
+  var lokal=_faktorLainBaca(), kunci=function(b){ return [b.f,b.j,String(b.n).toLowerCase()].join('|'); }, punya=lokal.map(kunci);
+  baru.forEach(function(b){ if(punya.indexOf(kunci(b))<0){ lokal.push(b); punya.push(kunci(b)); } });
+  _faktorLainSimpan(lokal);
+  try{ if(typeof _hubOn!=='undefined'&&_hubOn&&hubTok()) fetch(hubURL()+'/api/daftar',{method:'POST',headers:hubHdr(true),body:JSON.stringify({faktor:baru})}).catch(function(){}); }catch(e){}
+  return baru;
+}
+window.addEventListener('load',function(){ setTimeout(faktorLainMuat,600); });
 /* buka / tutup daftar pilihan sebuah sel 4 faktor */
 function faktorBuka(b){
   var td=b.closest('td'); if(!td) return; var buka=!td.classList.contains('ff-open');
@@ -4938,6 +4988,7 @@ function unduhHandoffJSON(){
 }
 function _issueLanjut(h,a){
   try{ h._form=_formSnap(); }catch(e){ console.warn('potret form gagal',e); }   /* untuk "Buka asesmen tersimpan" */
+  try{ if(typeof faktorLainCatat==='function') faktorLainCatat(); }catch(e){}   /* pemicu/treatment yang diketik -> daftar pilihan berikutnya */
   window._dibukaUlang=null;
   function set(id,val){var e=document.getElementById(id); if(e&&val&&!e.value) e.value=val;}
   set('h_owner', a.dokter);
@@ -5099,7 +5150,7 @@ function muatIntakeHub(){
 }
 /* ===== BUKA ASESMEN TERSIMPAN (potret form di handoff) ===== */
 function _formKontrol(){ return [].filter.call(document.querySelectorAll('input,textarea,select'),function(e){
-  return e.type!=='file' && !e.closest('.mdlg-bg') && !e.closest('#ldlg') && !/^(cfg_|ldlg_|mdlg_)/.test(e.id||'') && !/_sel$/.test(e.id||''); }); }   /* *_sel = dropdown tampilan, nilainya ada di input pasangannya */
+  return e.type!=='file' && !e.closest('.mdlg-bg') && !e.closest('#ldlg') && !/^(cfg_|ldlg_|mdlg_)/.test(e.id||'') && !/_sel$/.test(e.id||'') && !(e.closest&&e.closest('label.ff-lain')); }); }   /* *_sel = dropdown tampilan, nilainya ada di input pasangannya */
 function _rxTabel(){ return [].slice.call(document.querySelectorAll('table.rx-table, #hr_rxTable')); }
 function _formSnap(){
   var polos=function(o){ if(!o) return null; var c=JSON.parse(JSON.stringify(o)); delete c._form; return c; };
@@ -5107,6 +5158,7 @@ function _formSnap(){
     rx:_rxTabel().map(function(t){ return t.querySelectorAll('tbody tr:not(.rx-saran)').length; }),
     susun:(typeof _susunData==='function')?{acne:_susunData('acne'),melasma:_susunData('melasma')}:null,
     faktor:(typeof _faktorJumlah==='function')?_faktorJumlah():null,
+    faktorLain:[].map.call(document.querySelectorAll('#ovl_acne .ff-table label.ff-lain input:checked'),function(c){ var tr=c.closest('tr'), td=c.closest('td'); return {f:_faktorNama(tr.querySelector('td')),j:td.classList.contains('pem-cell')?'pemicu':'treatment',n:c.closest('label').textContent.replace(/\s+/g,' ').trim()}; }),
     isi:_formKontrol().map(function(e){ return (e.type==='checkbox'||e.type==='radio')?(e.checked?1:0):e.value; }),
     jadwal:!!(window._schedRows&&window._schedRows.length), jadwalSimpan:!!window._schedSaved,
     intake:polos(window._intake), prev:polos(window._prevHandoff), ttd:window._ttd||null, ttdTakBisa:window._ttdTakBisa||null };
@@ -5124,6 +5176,9 @@ function bukaAsesmen(h){
     /* susunan tahap dulu (label prosedur & baris resep per tahap), lalu baris resep tambahan — supaya urutan kolom sama dengan saat dipotret */
     if(s.susun&&typeof susunMuat==='function'){ Object.keys(s.susun).forEach(function(p){ try{ susunMuat(p,s.susun[p]); }catch(e){} }); }
     if(s.faktor&&typeof _faktorPulih==='function'){ try{ _faktorPulih(s.faktor); }catch(e){} }
+    if(s.faktorLain&&s.faktorLain.length&&typeof faktorLainPasang==='function'){ try{ faktorLainPasang(s.faktorLain);   /* butir yang dulu dipilih dipastikan ada, lalu dicentang lagi */
+      s.faktorLain.forEach(function(b){ document.querySelectorAll('#ovl_acne .ff-table tbody tr').forEach(function(tr){ var td=tr.querySelectorAll('td'); if(td.length<3||_faktorNama(td[0])!==b.f) return;
+        [].forEach.call((b.j==='pemicu'?td[1]:td[2]).querySelectorAll('label.ff-lain'),function(l){ if(l.textContent.replace(/\s+/g,' ').trim()===b.n) l.querySelector('input').checked=true; }); }); }); }catch(e){} }
     _rxTabel().forEach(function(t,i){ var mau=(s.rx||[])[i]||0, jaga=0; while(t.querySelectorAll('tbody tr:not(.rx-saran)').length<mau && jaga++<40){ if(!tambahBarisRx(t)) break; } });
     var k=_formKontrol(), cocok=(k.length===s.isi.length);
     if(cocok) k.forEach(function(e,i){ var v=s.isi[i]; if(e.type==='checkbox'||e.type==='radio') e.checked=!!v; else e.value=(v==null?'':v); });
