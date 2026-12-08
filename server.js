@@ -350,6 +350,20 @@ const handler = (req, res) => {
   if (parts[1] === 'daftar' && (req.method === 'GET' || req.method === 'POST')) {
     const pD = path.join(DATA, '_daftar.json');
     const bacaD = () => { const d = bacaJSON(pD); return (d && Array.isArray(d.faktor)) ? d : { faktor: [] }; };
+    /* POST /api/daftar/hapus {f,j,n} — admin saja: buang satu butir (mis. salah ketik yang terlanjur diterbitkan) */
+    if (parts[2] === 'hapus') {
+      if (req.method !== 'POST') return kirim(res, 405, { error: 'POST saja' });
+      if (!boleh('users')) return tolak('daftar_hapus');
+      return bodyJSON(req, o => {
+        if (!o || !o.f || !o.n) return kirim(res, 400, { error: 'f dan n wajib' });
+        const d = bacaD(), j = o.j === 'pemicu' ? 'pemicu' : 'treatment', awal = d.faktor.length;
+        d.faktor = d.faktor.filter(y => !(y.f === String(o.f) && y.j === j && String(y.n).toLowerCase() === String(o.n).toLowerCase()));
+        const hapus = awal - d.faktor.length;
+        if (hapus) { tulisJSON(pD, d); audit({ aksi: 'daftar_hapus', ip, user: sesi.id, peran: sesi.peran, detail: String(o.f) + ' · ' + j + ' · ' + String(o.n).slice(0, 80) }); }
+        return kirim(res, hapus ? 200 : 404, hapus ? { ok: true, hapus, daftar: d } : { error: 'butir tidak ditemukan' });
+      });
+    }
+    if (parts[2]) return kirim(res, 404, { error: 'tidak dikenal' });
     if (req.method === 'GET') { if (!boleh('lihat')) return tolak('lihat'); return kirim(res, 200, { ok: true, daftar: bacaD() }); }
     if (!boleh('handoff')) return tolak('daftar');
     return bodyJSON(req, o => {

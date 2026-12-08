@@ -3552,15 +3552,34 @@ function faktorLainPasang(daftar){
     });
   });
 }
-/* muat daftar: perangkat dulu (langsung), lalu hub bila tersambung & sudah masuk */
+/* butir tambahan yang tidak ada lagi di daftar dilepas dari menu (kecuali sedang dipilih di asesmen ini) */
+function _faktorLainRapikan(daftar){
+  var rapi=function(t){ return String(t||'').replace(/\s+/g,' ').trim().toLowerCase(); };
+  document.querySelectorAll('#ovl_acne .ff-table tbody tr').forEach(function(tr){
+    var td=tr.querySelectorAll('td'); if(td.length<3) return; var f=_faktorNama(td[0]);
+    [['pemicu',td[1]],['treatment',td[2]]].forEach(function(x){
+      x[1].querySelectorAll('label.ff-lain').forEach(function(l){ var c=l.querySelector('input'); if(c&&c.checked) return;
+        var ada=(daftar||[]).some(function(b){ return b.f===f&&b.j===x[0]&&rapi(b.n)===rapi(l.textContent); }); if(!ada) l.parentNode.removeChild(l); });
+    });
+  });
+}
+function _faktorLainKirim(butir,selesai){
+  try{ fetch(hubURL()+'/api/daftar',{method:'POST',headers:hubHdr(true),body:JSON.stringify({faktor:butir.map(function(b){ return {f:b.f,j:b.j,n:b.n}; })})})
+    .then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&j.ok&&selesai) selesai(); }).catch(function(){}); }catch(e){}
+}
+/* muat daftar: perangkat dulu (langsung), lalu hub bila tersambung & sudah masuk.
+   Daftar hub adalah ACUAN: butir bertanda s (sudah di hub) yang tidak ada lagi di hub = dihapus admin -> dibuang.
+   Butir tanpa tanda s (ditambah saat hub mati) tetap disimpan dan dikirim. */
 function faktorLainMuat(){
   faktorLainPasang(_faktorLainBaca());
   try{ if(typeof _hubOn==='undefined'||!_hubOn||!hubTok()) return;
     fetch(hubURL()+'/api/daftar',{headers:hubHdr()}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
       var d=j&&j.daftar&&j.daftar.faktor; if(!Array.isArray(d)) return;
-      var lokal=_faktorLainBaca(), kunci=function(b){ return [b.f,b.j,String(b.n).toLowerCase()].join('|'); }, punya=lokal.map(kunci);
-      d.forEach(function(b){ if(punya.indexOf(kunci(b))<0){ lokal.push({f:b.f,j:b.j,n:b.n}); punya.push(kunci(b)); } });
-      _faktorLainSimpan(lokal); faktorLainPasang(lokal);
+      var kunci=function(b){ return [b.f,b.j,String(b.n).toLowerCase()].join('|'); }, diHub=d.map(kunci);
+      var tunda=_faktorLainBaca().filter(function(b){ return !b.s && diHub.indexOf(kunci(b))<0; });
+      var baru=d.map(function(b){ return {f:b.f,j:b.j,n:b.n,s:1}; }).concat(tunda);
+      _faktorLainSimpan(baru); _faktorLainRapikan(baru); faktorLainPasang(baru);
+      if(tunda.length) _faktorLainKirim(tunda,function(){ var l=_faktorLainBaca(); l.forEach(function(b){ b.s=1; }); _faktorLainSimpan(l); });
     }).catch(function(){});
   }catch(e){}
 }
@@ -3576,9 +3595,10 @@ function faktorLainCatat(){
   });
   if(!baru.length) return baru;
   var lokal=_faktorLainBaca(), kunci=function(b){ return [b.f,b.j,String(b.n).toLowerCase()].join('|'); }, punya=lokal.map(kunci);
-  baru.forEach(function(b){ if(punya.indexOf(kunci(b))<0){ lokal.push(b); punya.push(kunci(b)); } });
+  baru.forEach(function(b){ if(punya.indexOf(kunci(b))<0){ lokal.push({f:b.f,j:b.j,n:b.n}); punya.push(kunci(b)); } });
   _faktorLainSimpan(lokal);
-  try{ if(typeof _hubOn!=='undefined'&&_hubOn&&hubTok()) fetch(hubURL()+'/api/daftar',{method:'POST',headers:hubHdr(true),body:JSON.stringify({faktor:baru})}).catch(function(){}); }catch(e){}
+  if(typeof _hubOn!=='undefined'&&_hubOn&&hubTok()){ var kb=baru.map(kunci);
+    _faktorLainKirim(baru,function(){ var l=_faktorLainBaca(); l.forEach(function(b){ if(kb.indexOf(kunci(b))>=0) b.s=1; }); _faktorLainSimpan(l); }); }
   return baru;
 }
 window.addEventListener('load',function(){ setTimeout(faktorLainMuat,600); });

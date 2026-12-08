@@ -327,6 +327,23 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
     { const ik4 = JSON.parse(JSON.stringify(a.w._intake)); ik4.kritis.alergi = 'Penisilin'; ik4.kritis.alergi_nihil = false; a.w.applyIntake(ik4); }
     check('F2 modal: radio terpilih seragam dengan chip centang (latar krem + garis terakota, bukan blok hitam)', fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8').includes('.ovl .rbopt.on{background:var(--surface-quiet,#F5EFE6);border-color:var(--accent,#C97A5E);'));
     check('F2: ringkasan intake tampil', $(a.d, 'intake_box').style.display !== 'none');
+    { const fak = 'Sebum berlebih'; await fetch(BASE + '/api/daftar', { method: 'POST', headers: Hd('dokter', true), body: JSON.stringify({ faktor: [{ f: fak, j: 'treatment', n: 'Butir Akan Dihapus' }, { f: fak, j: 'pemicu', n: 'Butir Tetap' }] }) });
+      const hp = (u, b) => fetch(BASE + '/api/daftar/hapus', { method: 'POST', headers: Hd(u, true), body: JSON.stringify(b) });
+      const rD = await hp('dokter', { f: fak, j: 'treatment', n: 'Butir Akan Dihapus' }), r404 = await hp('admin', { f: fak, j: 'treatment', n: 'Tidak Ada' });
+      const adm = await open('admin.html', { user: 'admin' }); await until(() => adm.w._daftarSiap === true, 4000).catch(() => {});
+      const baris = () => [...adm.d.querySelectorAll('#daftar_rows .u')], cari = t => baris().find(u => u.querySelector('.who b').textContent === t);
+      const adaAwal = !!cari('Butir Akan Dihapus') && !!cari('Butir Tetap') && /Sebum berlebih · Treatment ADC/.test(cari('Butir Akan Dihapus').textContent);
+      const bt = cari('Butir Akan Dihapus').querySelector('.b-hapus'); bt.click(); const yakin = bt.getAttribute('data-yakin') === '1' && /Yakin/.test(bt.textContent) && !!cari('Butir Akan Dihapus');
+      bt.click(); await until(() => !cari('Butir Akan Dihapus'), 4000).catch(() => {});
+      const j = await (await fetch(BASE + '/api/daftar', { headers: Hd('cs') })).json();
+      check('Admin: kartu "Daftar pilihan 4 faktor" menampilkan butir tambahan (nama, faktor, kolom); Hapus dua-langkah membuangnya dari hub; hanya admin yang boleh (dokter 403), butir tak dikenal 404; tombol 44 px',
+        rD.status === 403 && r404.status === 404 && adaAwal && yakin && !cari('Butir Akan Dihapus') && !!cari('Butir Tetap') && !j.daftar.faktor.some(x => x.n === 'Butir Akan Dihapus') && j.daftar.faktor.some(x => x.n === 'Butir Tetap') && /\.btn\{[^}]*min-height:44px/.test(fs.readFileSync(path.join('www', 'admin.html'), 'utf8')), { s: [rD.status, r404.status], adaAwal, yakin, sisa: baris().map(u => u.querySelector('.who b').textContent) });
+      const fh = await open('ADC_Form2_Asesmen_Umum_Dokter.html', { user: 'dokter', ls: { adc_faktor_lain: JSON.stringify([{ f: fak, j: 'treatment', n: 'Butir Akan Dihapus', s: 1 }, { f: fak, j: 'treatment', n: 'Belum Terkirim' }]) } });
+      const labels = () => [...fh.d.querySelectorAll('#ovl_acne .ff-table label.ff-lain')].map(l => l.textContent.trim());
+      await until(() => labels().includes('Butir Tetap') && !labels().includes('Butir Akan Dihapus'), 5000).catch(() => {});
+      let j2 = { daftar: { faktor: [] } }; for (let i = 0; i < 40 && !j2.daftar.faktor.some(x => x.n === 'Belum Terkirim'); i++) { await sleep(100); j2 = await (await fetch(BASE + '/api/daftar', { headers: Hd('cs') })).json(); }
+      check('Form: daftar hub jadi acuan — butir yang dihapus admin hilang dari menu & dari simpanan perangkat, butir hub baru muncul, butir yang belum terkirim tetap ada dan ikut dikirim ke hub',
+        labels().includes('Butir Tetap') && !labels().includes('Butir Akan Dihapus') && labels().includes('Belum Terkirim') && !/Butir Akan Dihapus/.test(fh.w.localStorage.getItem('adc_faktor_lain') || '') && j2.daftar.faktor.some(x => x.n === 'Belum Terkirim'), { labels: labels(), ls: fh.w.localStorage.getItem('adc_faktor_lain') }); }
     { const fd = await open('ADC_Form2_Asesmen_Umum_Dokter.html'); await sleep(40); const W = fd.w, D = fd.d, row = D.querySelector('#ovl_acne .ff-table tbody tr'), td = row.querySelectorAll('td'), fak = W._faktorNama(td[0]);
       const nK = W._formKontrol().length, b = td[1].querySelector('.ff-buka'); b.click(); const c0 = td[1].querySelector('.ff-list input'); c0.checked = true; c0.dispatchEvent(new W.Event('change', { bubbles: true })); W.syncFaktor();
       td[1].querySelector('.tx-extra').value = 'Pemicu Baru Uji'; td[2].querySelector('.tx-extra').value = 'Treatment Baru Uji'; td[1].querySelector('.ff-tambah').click(); td[1].querySelectorAll('.tx-extra')[1].value = c0.closest('label').textContent.trim();
