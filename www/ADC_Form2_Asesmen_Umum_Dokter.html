@@ -1406,6 +1406,7 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 #printsheet .ps-tx{font-size:8pt;color:#3A3F3C;}
 #printsheet .ps-t{width:100%;border-collapse:collapse;font-size:8pt;}
 #printsheet .ps-t th,#printsheet .ps-t td{border:.5pt solid #C8CBC8;padding:1.5pt 4pt;text-align:left;vertical-align:top;}
+#printsheet .ps-gu{font-size:7.4pt;color:#6B6F6C;line-height:1.25;margin-top:.5pt;}
 #printsheet .ps-t th{background:#E8EBE9;font-size:6.8pt;letter-spacing:.08em;text-transform:uppercase;}
 #printsheet .ps-f{display:flex;justify-content:space-between;align-items:flex-end;gap:10pt;border-top:1pt solid #000;margin-top:6pt;padding-top:3pt;font-size:8pt;}
 #printsheet .ps-sig{text-align:center;font-size:7pt;color:#6B6F6C;}
@@ -1575,6 +1576,8 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 .ovl .susun .st-it{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:44px;padding:7px 14px;font:inherit;font-size:14.5px;text-align:left;border:0;border-bottom:1px solid var(--line,#E6DECF);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;}
 .ovl .susun .st-it:hover,.ovl .susun .st-it:focus-visible{background:var(--surface-quiet,#F5EFE6);}
 .ovl .susun .st-it[hidden]{display:none;}
+.ovl .susun .st-g2{padding:9px 14px 5px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2,#3A3833);background:var(--sel-bg,#FBF3EA);border-bottom:1px solid var(--line,#E6DECF);}
+.ovl .susun .st-it .st-al{color:var(--ink-2,#3A3833);font-weight:600;}
 .ovl .susun .st-it b{font-weight:560;font-size:14.5px;line-height:1.3;}
 .ovl .susun .st-it span{font-size:12.5px;line-height:1.3;color:var(--ink-muted,#6B675E);}
 @media (max-width:640px){ .ovl .susun .st-kols{grid-template-columns:1fr;height:auto;max-height:none;} .ovl .susun .st-kol{border-left:0;overflow:visible;} .ovl .susun .st-g{position:static;} .ovl .susun .st-list li{grid-template-columns:minmax(0,1fr) auto;} .ovl .susun .st-j{grid-column:1 / -1;} }
@@ -3184,6 +3187,44 @@ function _susunKet(j,n){
   else if(j==='m'){ var o=_obatMinumByName(n); if(o) t=[o.g, o.gol==='Obat keras (Rx)'?'Rx':(o.gol||'')].filter(Boolean).join(' · '); }
   t=_susunBersih(t); return t.length>78?(t.slice(0,75)+'…'):t;
 }
+/* ===== Usulan "Sesuai pemeriksaan" (obat oles) =====
+   Sinyal TERSTRUKTUR dari langkah Pemeriksaan & diagnosis (tipe kulit, ICD-10) -> tema -> produk yang kolom Kegunaan-nya
+   menyebut tema itu. Hanya USULAN di atas daftar: dokter yang memilih, tidak ada yang masuk resep tanpa diklik.
+   Teks bebas (diagnosis, catatan klinis) sengaja TIDAK dibaca ("tidak ada flek" akan salah cocok).
+   SARAN_PETA = DRAF, menunggu pengesahan dokter (PEMETAAN-SARAN-PRODUK.md). */
+var SARAN_TEMA={kering:/kering|lembap|lembab|hidrasi|barrier/i, minyak:/minyak|sebum/i, pori:/pori/i, kemerahan:/kemerahan|iritasi|menenang|penenang|sensitif/i,   /* 'inflamasi' sengaja tidak ikut: krim jerawat 'mengurangi inflamasi' bukan untuk kulit sensitif */
+  jerawat:/jerawat|acne|komedo/i, flek:/flek|noda|hiperpigment|melanin|mencerah|bintik|melasma/i, matahari:/\buv\b|matahari|spf|tabir surya/i,
+  penuaan:/kerut|keriput|kolagen|elastis|aging|penuaan|garis halus/i, bekas:/bekas|parut|scar/i, rambut:/rambut|rontok/i};
+var SARAN_PETA={
+  tipe:{'Kering':['kering'], 'Berminyak':['minyak','pori'], 'Kombinasi':['minyak'], 'Sensitif':['kemerahan']},
+  icd:[[/^L70/,'acne',['jerawat']], [/^L81\.[01249]/,'hiperpigmentasi',['flek','matahari']], [/^L71/,'rosacea / dermatitis perioral',['kemerahan']],
+       [/^(L20|L85\.3)/,'kulit kering / atopik',['kering']], [/^(L23|L24|L30)/,'dermatitis',['kemerahan']], [/^L57/,'photoaging',['penuaan','matahari']],
+       [/^(L90\.5|L91\.0)/,'jaringan parut',['bekas']], [/^L6[3-6]/,'rambut rontok',['rambut']]],
+  program:{acne:['jerawat'], melasma:['flek','matahari']}
+};
+function _saranSinyal(){
+  var out=[], ada={};
+  var tambah=function(label,tema){ if(!ada[label]){ ada[label]=1; out.push({label:label,tema:tema}); } };
+  String((document.getElementById('d1_tipekulit')||{}).value||'').split(',').forEach(function(v){ v=v.trim(); if(SARAN_PETA.tipe[v]) tambah('kulit '+v.toLowerCase(),SARAN_PETA.tipe[v]); });
+  (typeof _icdData==='function'?_icdData():[]).forEach(function(x){ SARAN_PETA.icd.forEach(function(r){ if(r[0].test(x.kode||'')) tambah(r[1]+' ('+x.kode+')',r[2]); }); });
+  return out;
+}
+function _saranProduk(p){
+  if(typeof ADC_PRODUK==='undefined') return [];
+  var sinyal=_saranSinyal(); if(!sinyal.length) return [];
+  var tp=SARAN_PETA.program[p]||[], hm=(typeof _pasienHamilMenyusui==='function')&&_pasienHamilMenyusui(), semua=Object.keys(SARAN_TEMA), out=[], lihat={};
+  var kena=function(g,tema){ return tema.some(function(t){ return SARAN_TEMA[t].test(g); }); };
+  ADC_PRODUK.forEach(function(x,i){
+    var g=x.g||'', kunci=x.n.toLowerCase(); if(!g||lihat[kunci]) return;
+    var al=sinyal.filter(function(sg){ return kena(g,sg.tema); }).map(function(sg){ return sg.label; }); if(!al.length) return;
+    if(hm&&typeof OBAT_RISIKO!=='undefined'&&(OBAT_RISIKO.test(x.n)||OBAT_RISIKO.test(x.b||''))) return;   /* pasien hamil/menyusui: obat berisiko tidak diusulkan */
+    if(x.p==='hair'&&p!=='hair') return;
+    lihat[kunci]=1;
+    out.push({n:x.n, alasan:al, skor:al.length*2+(x.p===p?2:(x.p==='semua'?1:0))+(kena(g,tp)?1:0), lebar:semua.filter(function(tm){ return SARAN_TEMA[tm].test(g); }).length, i:i});
+  });
+  out.sort(function(a,b){ return (b.skor-a.skor)||(a.lebar-b.lebar)||(a.i-b.i); });
+  return out.slice(0,8);
+}
 /* butir sebuah kolom: tanpa kata cari = daftar bawaan program; dengan kata cari = SELURUH daftar klinik (nama atau kandungan) */
 function _susunButir(p,j,q){
   var kat=window._katalog[p]||{p:[],o:[],m:[]}; q=_susunBersih(q).toLowerCase();
@@ -3200,14 +3241,19 @@ function _susunMenuRender(p,pn,q){
   SUSUN_JENIS.forEach(function(x){
     var kol=document.createElement('div'); kol.className='st-kol'; kol.setAttribute('data-j',x[0]); wadah.appendChild(kol);
     var g=document.createElement('div'); g.className='st-g'; g.textContent=x[1]; kol.appendChild(g);
-    var butir=_susunButir(p,x[0],q);
-    if(!butir.length){ var ks=document.createElement('div'); ks.className='st-nol'; ks.textContent=q?'Tidak ada yang cocok.':'Belum ada daftar.'; kol.appendChild(ks); }
-    butir.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='st-it'; b.setAttribute('data-j',x[0]); b.setAttribute('data-n',n);
+    var butir=_susunButir(p,x[0],q), saran=(x[0]==='o'&&!_susunBersih(q))?_saranProduk(p):[], sudah={};
+    if(!butir.length&&!saran.length){ var ks=document.createElement('div'); ks.className='st-nol'; ks.textContent=q?'Tidak ada yang cocok.':'Belum ada daftar.'; kol.appendChild(ks); }
+    var sub=function(teks){ var d=document.createElement('div'); d.className='st-g2'; d.textContent=teks; kol.appendChild(d); };
+    var pasang=function(n,alasan){ var b=document.createElement('button'); b.type='button'; b.className='st-it'+(alasan?' st-saran':''); b.setAttribute('data-j',x[0]); b.setAttribute('data-n',n);
       var nm=document.createElement('b'); nm.textContent=n; b.appendChild(nm);
-      var kt=_susunKet(x[0],n); if(kt){ var sp=document.createElement('span'); sp.textContent=kt; b.appendChild(sp); }
+      if(alasan){ var al=document.createElement('span'); al.className='st-al'; al.textContent='Sesuai: '+alasan.join(' · '); b.appendChild(al);
+        var gu=_gunaPasien(n); if(gu){ var sg=document.createElement('span'); sg.textContent=gu; b.appendChild(sg); } }
+      else { var kt=_susunKet(x[0],n); if(kt){ var sp=document.createElement('span'); sp.textContent=kt; b.appendChild(sp); } }
       b.hidden=!!_susunItem(p,x[0],n,k);
       /* satu pilihan -> barisnya muncul di daftar tahap, menu menutup, fokus kembali ke tombolnya (buka lagi untuk memilih berikutnya) */
-      b.onclick=function(){ _susunPastikan(p,x[0],n); susunSet(p,x[0],n,k,true); _susunMenuTutup(null); var bk=pn.querySelector('.st-buka'); if(bk){ try{ bk.focus(); }catch(e){} } }; kol.appendChild(b); });
+      b.onclick=function(){ _susunPastikan(p,x[0],n); susunSet(p,x[0],n,k,true); _susunMenuTutup(null); var bk=pn.querySelector('.st-buka'); if(bk){ try{ bk.focus(); }catch(e){} } }; kol.appendChild(b); };
+    if(saran.length){ sub('Sesuai pemeriksaan'); saran.forEach(function(sr){ sudah[sr.n.toLowerCase()]=1; pasang(sr.n,sr.alasan); }); if(butir.length) sub('Daftar program'); }
+    butir.forEach(function(n){ if(!sudah[n.toLowerCase()]) pasang(n,null); });
   });
 }
 function _susunMenuIsi(p){
@@ -5841,6 +5887,13 @@ function _psProgram(p){
   g.klinik=g.klinik.filter(function(x,i,a){ return a.indexOf(x)===i; });
   return g;
 }
+/* "untuk apa produk ini" di lembar pasien: kolom Kegunaan katalog klinik (draf — ditinjau PJ klinik), dipendekkan */
+function _gunaPasien(n){
+  var pr=(typeof _produkByName==='function')?_produkByName(n):null, g=pr?String(pr.g||'').replace(/\s+/g,' ').trim():'';
+  if(!g) return '';
+  if(g.length>150){ var c=g.slice(0,150), i=Math.max(c.lastIndexOf(', '),c.lastIndexOf('. ')); g=(i>70?c.slice(0,i):c.slice(0,c.lastIndexOf(' ')))+'…'; }
+  return g.charAt(0).toLowerCase()+g.slice(1);
+}
 function _lembarCetak(){
   var h=buildHandoff(), a=h.asesmen||{}, ps=h.pasien||{}, ik=window._intake||{}, ip=ik.pasien||{}, k=ik.kritis||{};
   var E=_esc, kontrol=(h.jenis_kunjungan==='kontrol');
@@ -5877,7 +5930,7 @@ function _lembarCetak(){
       ((d.susunan&&d.susunan.length)?('<div class="ps-tx ps-su"><b>Rencana tahapan:</b> '+E(_susunTeks(d.susunan))+'</div>'):'')+'</div>';
   }).join('');
   var rx=(a.resep||[]).length?('<table class="ps-t"><tr><th>Obat / krim</th><th>Jadwal</th><th>Cara pakai</th><th>Durasi</th></tr>'+
-    a.resep.map(function(r){return '<tr><td>'+E(r.obat)+'</td><td>'+E(r.jadwal)+'</td><td>'+E(r.cara)+'</td><td>'+E(r.durasi)+'</td></tr>';}).join('')+'</table>'):'';
+    a.resep.map(function(r){ var gu=_gunaPasien(r.obat); return '<tr><td>'+E(r.obat)+(gu?('<div class="ps-gu">Untuk: '+E(gu)+'</div>'):'')+'</td><td>'+E(r.jadwal)+'</td><td>'+E(r.cara)+'</td><td>'+E(r.durasi)+'</td></tr>';}).join('')+'</table>'):'';
   /* derajat sudah tampil di kotak program -> tidak diulang di blok Diagnosis */
   var igaDiProgram=Object.keys(h.program_detail||{}).some(function(p){ return h.program_detail[p].iga!=null; });
   var ev=h.evaluasi_kontrol;

@@ -103,7 +103,7 @@ if (fs.existsSync(REVIEW)) {
     if (!b) { tak.push(out[i].n); continue; }
     cocok++;
     if (/^hapus/i.test(b.status)) { out.splice(i, 1); hapus++; continue; }
-    out[i].n = b.nama; out[i].p = PROG[b.program.toLowerCase()] || 'umum';
+    out[i].n = b.nama; if (b.guna) out[i].g = b.guna; out[i].p = PROG[b.program.toLowerCase()] || 'umum';
   }
   console.log('review:', cocok, 'cocok ·', hapus, 'dihapus' + (tak.length ? ' · TIDAK ADA di sheet review: ' + tak.join('; ') : ''));
 }

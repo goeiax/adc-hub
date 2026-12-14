@@ -28,7 +28,7 @@ function csv(t) { const R = []; let r = [], c = '', q = false;
     const R = csv(await ambil('https://docs.google.com/spreadsheets/d/' + ID + '/export?format=csv&gid=' + gid));
     if (!R.length || R[0][0] !== 'ID') throw new Error('sheet ' + sumber + ': bukan CSV katalog (tautan tidak lagi dibagikan?)');
     const kol = n => R[0].indexOf(n), g = (r, n) => { const i = kol(n); return i < 0 ? '' : String(r[i] || '').replace(/\s+/g, ' ').trim(); };
-    R.slice(1).filter(r => r[0]).forEach(r => baris.push({ id: g(r, 'ID'), sumber, kode: g(r, 'Kode'), nama: g(r, 'Nama produk'), program: g(r, 'Program'), tanda: g(r, 'Penanda keamanan'), isu: g(r, 'Isu / perlu konfirmasi'), status: g(r, 'Status review'), catatan: g(r, 'Catatan reviewer') }));
+    R.slice(1).filter(r => r[0]).forEach(r => baris.push({ id: g(r, 'ID'), sumber, kode: g(r, 'Kode'), nama: g(r, 'Nama produk'), guna: g(r, 'Kegunaan'), program: g(r, 'Program'), tanda: g(r, 'Penanda keamanan'), isu: g(r, 'Isu / perlu konfirmasi'), status: g(r, 'Status review'), catatan: g(r, 'Catatan reviewer') }));
   }
   const hit = {}; baris.forEach(b => { hit[b.status] = (hit[b.status] || 0) + 1; });
   fs.writeFileSync(path.join(__dirname, 'produk-review.json'), JSON.stringify({ sumber: 'Google Sheet ADC_Katalog_Produk_Resep_OTC_REVIEW', diambil: new Date().toISOString().slice(0, 10), baris }, null, 1) + '\n');
