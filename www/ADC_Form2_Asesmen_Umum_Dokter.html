@@ -1562,13 +1562,16 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 .ovl .susun .st-man select{flex:none;color:var(--ink,#1B1A18);}
 .ovl .susun .st-man input{flex:1 1 auto;min-width:0;}
 .ovl .susun .st-tambah{flex:none;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;}
-.ovl .susun .st-menu{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--ink-2,#3A3833);background:#fff;max-height:60vh;overflow:auto;}
+.ovl .susun .st-menu{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:0;border:1px solid var(--ink-2,#3A3833);background:#fff;max-height:60vh;overflow:auto;}
+.ovl .susun .st-kol{min-width:0;display:flex;flex-direction:column;align-self:stretch;border-left:1px solid var(--line-strong,#D9CCB7);}
+.ovl .susun .st-kol:first-child{border-left:0;}
+.ovl .susun .st-kol .st-it{width:100%;box-sizing:border-box;overflow-wrap:anywhere;}
 .ovl .susun .st-menu[hidden]{display:none;}
-.ovl .susun .st-g{grid-column:1 / -1;padding:8px 14px 6px;font-size:12.5px;font-weight:700;color:var(--ink-muted,#6B675E);background:var(--surface-quiet,#F5EFE6);border-bottom:1px solid var(--line,#E6DECF);}
+.ovl .susun .st-g{position:sticky;top:0;padding:8px 14px 6px;font-size:12.5px;font-weight:700;color:var(--ink-muted,#6B675E);background:var(--surface-quiet,#F5EFE6);border-bottom:1px solid var(--line,#E6DECF);}
 .ovl .susun .st-it{display:flex;align-items:center;min-height:44px;padding:8px 14px;font:inherit;font-size:14.5px;text-align:left;border:0;border-bottom:1px solid var(--line,#E6DECF);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;}
 .ovl .susun .st-it:hover,.ovl .susun .st-it:focus-visible{background:var(--surface-quiet,#F5EFE6);}
 .ovl .susun .st-it[hidden]{display:none;}
-@media (max-width:640px){ .ovl .susun .st-menu{grid-template-columns:1fr;} .ovl .susun .st-list li{grid-template-columns:minmax(0,1fr) auto;} .ovl .susun .st-j{grid-column:1 / -1;} }
+@media (max-width:640px){ .ovl .susun .st-menu{grid-template-columns:1fr;} .ovl .susun .st-kol{border-left:0;} .ovl .susun .st-g{position:static;} .ovl .susun .st-list li{grid-template-columns:minmax(0,1fr) auto;} .ovl .susun .st-j{grid-column:1 / -1;} }
 @media print{ .ovl .susun .st-add,.ovl .susun .st-x{display:none !important;} }
 @media print{ .ovl .pm-kosong{display:none !important;} }
 /* IGA dinilai di form program; kartu langkah 2 = cermin pada kunjungan awal */
@@ -3145,10 +3148,11 @@ function _susunMenuIsi(p){
   document.querySelectorAll('#susun_'+p+' .st-panel').forEach(function(pn){
     var k=pn.getAttribute('data-k'), m=pn.querySelector('.st-menu'); if(!m) return; m.innerHTML='';
     SUSUN_JENIS.forEach(function(x){
-      var g=document.createElement('div'); g.className='st-g'; g.textContent=x[1]; m.appendChild(g);
+      var kol=document.createElement('div'); kol.className='st-kol'; kol.setAttribute('data-j',x[0]); m.appendChild(kol);
+      var g=document.createElement('div'); g.className='st-g'; g.textContent=x[1]; kol.appendChild(g);
       kat[x[0]].forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='st-it'; b.setAttribute('data-j',x[0]); b.setAttribute('data-n',n); b.textContent=n;
         /* satu pilihan -> barisnya muncul di daftar tahap, menu menutup, fokus kembali ke tombolnya (buka lagi untuk memilih berikutnya) */
-        b.onclick=function(){ susunSet(p,x[0],n,k,true); _susunMenuTutup(null); var bk=pn.querySelector('.st-buka'); if(bk){ try{ bk.focus(); }catch(e){} } }; m.appendChild(b); });
+        b.onclick=function(){ susunSet(p,x[0],n,k,true); _susunMenuTutup(null); var bk=pn.querySelector('.st-buka'); if(bk){ try{ bk.focus(); }catch(e){} } }; kol.appendChild(b); });
     });
   });
 }
@@ -3204,8 +3208,9 @@ function initSusun(){
       var pn=document.createElement('div'); pn.className='st-panel'; pn.setAttribute('data-k',k);
       pn.innerHTML='<div class="st-h"><b>'+_hesc(nama)+'</b><span class="st-st"></span></div><ul class="st-list"></ul>'+
         '<div class="st-add"><button type="button" class="st-buka" aria-expanded="false">Pilih perawatan</button>'+
-        '<div class="st-man"><select class="st-jenis" aria-label="Jenis perawatan yang ditulis untuk '+_hesc(nama)+'"><option value="p">Prosedur</option><option value="o">Obat oles</option><option value="m">Obat minum</option></select>'+
-        '<input type="text" class="st-ketik" placeholder="tulis manual" aria-label="Perawatan lain untuk '+_hesc(nama)+'"><button type="button" class="st-tambah">Tambah</button></div>'+
+        '<div class="st-man"><input type="text" class="st-ketik" placeholder="tulis manual" aria-label="Perawatan lain untuk '+_hesc(nama)+'">'+
+        '<select class="st-jenis" aria-label="Jenis perawatan yang ditulis untuk '+_hesc(nama)+'"><option value="p">Prosedur</option><option value="o">Obat oles</option><option value="m">Obat minum</option></select>'+
+        '<button type="button" class="st-tambah">Tambah</button></div>'+
         '<div class="st-menu" hidden></div></div>';
       var buka=pn.querySelector('.st-buka'), menu=pn.querySelector('.st-menu'), ketik=pn.querySelector('.st-ketik'), jenis=pn.querySelector('.st-jenis');
       buka.onclick=function(){ var mau=menu.hidden; _susunMenuTutup(menu); menu.hidden=!mau; buka.setAttribute('aria-expanded',mau?'true':'false');
