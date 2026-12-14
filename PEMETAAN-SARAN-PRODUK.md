@@ -4,6 +4,11 @@ Form 2 ▸ form program (Acne / Hiperpigmentasi) ▸ Tahap ▸ "Pilih perawatan"
 Bila Tipe kulit atau ICD-10 sudah diisi di langkah Pemeriksaan & diagnosis, paling banyak 8 produk
 ditampilkan di atas daftar program dengan alasannya. Ini hanya usulan: dokter yang memilih.
 
+**Hanya produk OTC yang diusulkan** (keputusan Alex, 14 Des 2026). Produk resep (sheet "Resep Topikal" / Med Ex)
+tidak pernah muncul sebagai usulan: dokter meresepkannya sendiri setelah pemeriksaan & diagnosis, lewat
+"Daftar program" atau kolom cari. Delapan tempat usulan dibagi bergiliran per isian (tipe kulit, tiap kode ICD),
+supaya satu isian tidak menenggelamkan yang lain.
+
 Yang dibaca: **Tipe kulit** dan **ICD-10** saja. Teks bebas (Diagnosis, Catatan klinis) tidak dibaca.
 
 ## 1. Isian pemeriksaan → tema

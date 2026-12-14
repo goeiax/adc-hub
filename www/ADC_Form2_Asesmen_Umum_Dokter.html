@@ -3216,6 +3216,7 @@ function _saranProduk(p){
   var kena=function(g,tema){ return tema.some(function(t){ return SARAN_TEMA[t].test(g); }); };
   ADC_PRODUK.forEach(function(x,i){
     var g=x.g||'', kunci=x.n.toLowerCase(); if(!g||lihat[kunci]) return;
+    if(x.s!=='OTC') return;   /* usulan HANYA produk OTC (Alex 2026-12-14); produk resep dipilih dokter sendiri dari daftar/cari */
     var al=sinyal.filter(function(sg){ return kena(g,sg.tema); }).map(function(sg){ return sg.label; }); if(!al.length) return;
     if(hm&&typeof OBAT_RISIKO!=='undefined'&&(OBAT_RISIKO.test(x.n)||OBAT_RISIKO.test(x.b||''))) return;   /* pasien hamil/menyusui: obat berisiko tidak diusulkan */
     if(x.p==='hair'&&p!=='hair') return;
@@ -3223,7 +3224,11 @@ function _saranProduk(p){
     out.push({n:x.n, alasan:al, skor:al.length*2+(x.p===p?2:(x.p==='semua'?1:0))+(kena(g,tp)?1:0), lebar:semua.filter(function(tm){ return SARAN_TEMA[tm].test(g); }).length, i:i});
   });
   out.sort(function(a,b){ return (b.skor-a.skor)||(a.lebar-b.lebar)||(a.i-b.i); });
-  return out.slice(0,8);
+  /* tiap isian pemeriksaan mendapat giliran: tanpa ini produk program menenggelamkan isian lain (mis. ICD flek di form Acne) */
+  var hasil=[], ambil={}, maju=true;
+  while(hasil.length<8&&maju){ maju=false; sinyal.forEach(function(sg){ if(hasil.length>=8) return;
+    for(var j=0;j<out.length;j++){ if(!ambil[j]&&out[j].alasan.indexOf(sg.label)>=0){ ambil[j]=1; hasil.push(out[j]); maju=true; break; } } }); }
+  return hasil;
 }
 /* butir sebuah kolom: tanpa kata cari = daftar bawaan program; dengan kata cari = SELURUH daftar klinik (nama atau kandungan) */
 function _susunButir(p,j,q){
@@ -3252,7 +3257,7 @@ function _susunMenuRender(p,pn,q){
       b.hidden=!!_susunItem(p,x[0],n,k);
       /* satu pilihan -> barisnya muncul di daftar tahap, menu menutup, fokus kembali ke tombolnya (buka lagi untuk memilih berikutnya) */
       b.onclick=function(){ _susunPastikan(p,x[0],n); susunSet(p,x[0],n,k,true); _susunMenuTutup(null); var bk=pn.querySelector('.st-buka'); if(bk){ try{ bk.focus(); }catch(e){} } }; kol.appendChild(b); };
-    if(saran.length){ sub('Sesuai pemeriksaan'); saran.forEach(function(sr){ sudah[sr.n.toLowerCase()]=1; pasang(sr.n,sr.alasan); }); if(butir.length) sub('Daftar program'); }
+    if(saran.length){ sub('Sesuai pemeriksaan · OTC'); saran.forEach(function(sr){ sudah[sr.n.toLowerCase()]=1; pasang(sr.n,sr.alasan); }); if(butir.length) sub('Daftar program'); }
     butir.forEach(function(n){ if(!sudah[n.toLowerCase()]) pasang(n,null); });
   });
 }
