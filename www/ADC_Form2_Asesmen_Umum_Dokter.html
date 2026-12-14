@@ -1542,19 +1542,34 @@ textarea.in#d2_dx_catatan{min-height:64px;}
 .ovl .stage-block .sg-p:not(:empty) + .sg-kos{display:none;}
 .ovl .sg-lbl{margin-top:4px;}
 .ovl .susun{margin:16px 0 4px;}
-.ovl .susun .sg-grp{border:1px solid var(--line-strong,#D9CCB7);background:#fff;margin-bottom:12px;}
-.ovl .susun .sg-gh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 12px;background:var(--surface-quiet,#F5EFE6);border-bottom:1px solid var(--line-strong,#D9CCB7);font-size:13px;font-weight:700;color:var(--ink,#1B1A18);}
-.ovl .susun .sg-gh span:last-child{font-size:12px;font-weight:600;color:var(--ink-muted,#6B675E);min-width:var(--sgw,200px);text-align:center;}
-.ovl .susun .sg-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:5px 12px;border-bottom:1px solid var(--line,#E6DECF);}
-.ovl .susun .sg-n{font-size:14.5px;line-height:1.35;color:var(--ink,#1B1A18);overflow-wrap:anywhere;}
-.ovl .susun .sg-k{display:flex;gap:6px;min-width:var(--sgw,200px);justify-content:center;}
-.ovl .susun .sg-k button{font:inherit;font-size:14px;font-weight:600;width:44px;height:44px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink-2,#3A3833);cursor:pointer;}
-.ovl .susun .sg-k button.on{background:var(--sel-bg) !important;border-color:var(--sel-line) !important;color:var(--accent-deep,#8E4A33);box-shadow:inset 0 0 0 1px var(--sel-line) !important;}
-.ovl .susun .sg-add{display:flex;gap:8px;align-items:center;padding:8px 12px;}
-.ovl .susun .sg-add input{flex:1 1 auto;min-width:0;min-height:44px;font:inherit;font-size:14.5px;padding:0 10px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink-fill,#1F4E9C);}
-.ovl .susun .sg-add button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;white-space:nowrap;}
-@media (max-width:640px){ .ovl .susun .sg-row,.ovl .susun .sg-gh{grid-template-columns:1fr;} .ovl .susun .sg-k{justify-content:flex-start;} .ovl .susun .sg-gh span:last-child{text-align:left;} }
-@media print{ .ovl .susun .sg-add{display:none !important;} }
+.ovl .susun .st-panel{border:1px solid var(--line-strong,#D9CCB7);background:#fff;margin-bottom:12px;}
+.ovl .susun .st-panel.kini{border-color:var(--sel-line,#8E4A33);box-shadow:inset 0 0 0 1px var(--sel-line,#8E4A33) !important;}
+.ovl .susun .st-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 14px;background:var(--surface-quiet,#F5EFE6);border-bottom:1px solid var(--line-strong,#D9CCB7);}
+.ovl .susun .st-h b{font-size:15px;font-weight:700;color:var(--ink,#1B1A18);}
+.ovl .susun .st-st{font-size:12.5px;font-weight:600;color:var(--accent-deep,#8E4A33);}
+.ovl .susun .st-list{list-style:none;margin:0;padding:0;}
+.ovl .susun .st-list:empty::after{content:'Belum ada perawatan di tahap ini.';display:block;padding:12px 14px 2px;font-size:13.5px;color:var(--ink-muted,#6B675E);}
+.ovl .susun .st-list li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:10px;padding:4px 8px 4px 14px;border-bottom:1px solid var(--line,#E6DECF);}
+.ovl .susun .st-j{font-size:12.5px;font-weight:600;color:var(--ink-muted,#6B675E);}
+.ovl .susun .st-n{font-size:14.5px;font-weight:560;line-height:1.35;color:var(--ink,#1B1A18);overflow-wrap:anywhere;}
+.ovl .susun .st-x{width:44px;height:44px;font:inherit;font-size:18px;line-height:1;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink-2,#3A3833);cursor:pointer;}
+.ovl .susun .st-add{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;padding:10px 14px 12px;}
+.ovl .susun .st-buka{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border:1px solid var(--ink-2,#3A3833);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;}
+.ovl .susun .st-buka::after{content:'▾';font-size:12px;color:var(--ink-muted,#6B675E);}
+.ovl .susun .st-buka[aria-expanded="true"]::after{content:'▴';}
+.ovl .susun .st-man{display:flex;flex:1 1 320px;gap:6px;min-width:0;}
+.ovl .susun .st-man select,.ovl .susun .st-man input{min-height:44px;font:inherit;font-size:14.5px;padding:0 10px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink-fill,#1F4E9C);box-sizing:border-box;}
+.ovl .susun .st-man select{flex:none;color:var(--ink,#1B1A18);}
+.ovl .susun .st-man input{flex:1 1 auto;min-width:0;}
+.ovl .susun .st-tambah{flex:none;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border:1px solid var(--line-strong,#D9CCB7);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;}
+.ovl .susun .st-menu{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--ink-2,#3A3833);background:#fff;max-height:60vh;overflow:auto;}
+.ovl .susun .st-menu[hidden]{display:none;}
+.ovl .susun .st-g{grid-column:1 / -1;padding:8px 14px 6px;font-size:12.5px;font-weight:700;color:var(--ink-muted,#6B675E);background:var(--surface-quiet,#F5EFE6);border-bottom:1px solid var(--line,#E6DECF);}
+.ovl .susun .st-it{display:flex;align-items:center;min-height:44px;padding:8px 14px;font:inherit;font-size:14.5px;text-align:left;border:0;border-bottom:1px solid var(--line,#E6DECF);background:#fff;color:var(--ink,#1B1A18);cursor:pointer;}
+.ovl .susun .st-it:hover,.ovl .susun .st-it:focus-visible{background:var(--surface-quiet,#F5EFE6);}
+.ovl .susun .st-it[hidden]{display:none;}
+@media (max-width:640px){ .ovl .susun .st-menu{grid-template-columns:1fr;} .ovl .susun .st-list li{grid-template-columns:minmax(0,1fr) auto;} .ovl .susun .st-j{grid-column:1 / -1;} }
+@media print{ .ovl .susun .st-add,.ovl .susun .st-x{display:none !important;} }
 @media print{ .ovl .pm-kosong{display:none !important;} }
 /* IGA dinilai di form program; kartu langkah 2 = cermin pada kunjungan awal */
 .ovl .igaseg-m{max-width:620px;margin:8px 0 12px;}
@@ -3087,9 +3102,21 @@ function _susunSinkron(p){
     b.classList.toggle('rencana', ada&&!kini);
     var st=b.querySelector('.sg-st'); if(st) st.textContent=kini?'berjalan sekarang':(ada?'rencana tahap lain':'');
   });
-  root.querySelectorAll('.susun .sg-row').forEach(function(row){
-    var j=row.getAttribute('data-j'), n=row.getAttribute('data-n');
-    row.querySelectorAll('button[data-k]').forEach(function(bt){ var on=!!_susunItem(p,j,n,bt.getAttribute('data-k')); bt.classList.toggle('on',on); bt.setAttribute('aria-pressed',on?'true':'false'); });
+  /* panel per tahap = cermin isi blok tahap: daftar perawatan terpilih + menu tanpa butir yang sudah dipakai */
+  root.querySelectorAll('.susun .st-panel').forEach(function(pn){
+    var k=pn.getAttribute('data-k'), b=_susunBlok(p,k), ul=pn.querySelector('.st-list'); if(!b||!ul) return;
+    var kini=b.classList.contains('show'); pn.classList.toggle('kini',kini); var st=pn.querySelector('.st-st'); if(st) st.textContent=kini?'berjalan sekarang':'';
+    ul.innerHTML='';
+    [['p','.sg-p label[data-n]'],['o','table.rx-table[data-j="o"] tbody tr[data-n]'],['m','table.rx-table[data-j="m"] tbody tr[data-n]']].forEach(function(x){
+      [].forEach.call(b.querySelectorAll(x[1]),function(el){ var n=el.getAttribute('data-n');
+        var li=document.createElement('li'); li.setAttribute('data-j',x[0]); li.setAttribute('data-n',n);
+        var tg=document.createElement('span'); tg.className='st-j'; tg.textContent=SUSUN_NAMA[x[0]];
+        var nm=document.createElement('span'); nm.className='st-n'; nm.textContent=n;
+        var xb=document.createElement('button'); xb.type='button'; xb.className='st-x'; xb.textContent='×'; xb.setAttribute('aria-label','Hapus '+n+' dari '+((typeof _tahapLabel==='function')?_tahapLabel(p,k):('Tahap '+k)));
+        xb.onclick=function(){ susunSet(p,x[0],n,k,false); };
+        li.appendChild(tg); li.appendChild(nm); li.appendChild(xb); ul.appendChild(li); });
+    });
+    [].forEach.call(pn.querySelectorAll('.st-it'),function(it){ it.hidden=!!_susunItem(p,it.getAttribute('data-j'),it.getAttribute('data-n'),k); });
   });
 }
 /* pasang / lepas satu perawatan di satu tahap */
@@ -3111,22 +3138,34 @@ function susunSet(p,j,n,k,on,diam){
   if(on&&!(window._stage&&window._stage[p])) pickStage(p,isNaN(+k)?k:+k); else { _susunSinkron(p); if(typeof markProg==='function') markProg(p); }
   if(typeof renderRxMirror==='function'){ try{ renderRxMirror(); }catch(e){} }
 }
-function _susunBaris(p,j,n){
-  var row=document.createElement('div'); row.className='sg-row'; row.setAttribute('data-j',j); row.setAttribute('data-n',n);
-  var nm=document.createElement('span'); nm.className='sg-n'; nm.textContent=n; row.appendChild(nm);
-  var g=document.createElement('span'); g.className='sg-k'; g.setAttribute('role','group'); g.setAttribute('aria-label','Tahap untuk '+n);
-  _susunKunci(p).forEach(function(k){ var bt=document.createElement('button'); bt.type='button'; bt.setAttribute('data-k',k); bt.setAttribute('aria-pressed','false');
-    bt.setAttribute('aria-label',n+' — Tahap '+_susunTag(p,k)); bt.textContent=_susunTag(p,k);
-    bt.onclick=function(){ susunSet(p,j,n,k,!_susunItem(p,j,n,k)); }; g.appendChild(bt); });
-  row.appendChild(g); return row;
+var SUSUN_NAMA={p:'Prosedur',o:'Obat oles',m:'Obat minum'};
+/* isi menu dropdown tiap panel dari katalog (dikelompokkan: prosedur / obat oles / obat minum) */
+function _susunMenuIsi(p){
+  var kat=window._katalog[p]; if(!kat) return;
+  document.querySelectorAll('#susun_'+p+' .st-panel').forEach(function(pn){
+    var k=pn.getAttribute('data-k'), m=pn.querySelector('.st-menu'); if(!m) return; m.innerHTML='';
+    SUSUN_JENIS.forEach(function(x){
+      var g=document.createElement('div'); g.className='st-g'; g.textContent=x[1]; m.appendChild(g);
+      kat[x[0]].forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='st-it'; b.setAttribute('data-j',x[0]); b.setAttribute('data-n',n); b.textContent=n;
+        b.onclick=function(){ susunSet(p,x[0],n,k,true); }; m.appendChild(b); });
+    });
+  });
 }
-/* pastikan sebuah nama ada di katalog + matriks (perawatan "lainnya", atau nama dari handoff lama) */
+function _susunMenuTutup(kecuali){
+  var ada=false;
+  document.querySelectorAll('.susun .st-menu').forEach(function(m){ if(m.hidden||m===kecuali) return; ada=true; m.hidden=true; var b=m.parentNode.querySelector('.st-buka'); if(b) b.setAttribute('aria-expanded','false'); });
+  return ada;
+}
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Escape') return; var m=[].filter.call(document.querySelectorAll('.susun .st-menu'),function(x){ return !x.hidden; })[0]; if(!m) return;
+  ev.stopPropagation(); ev.preventDefault(); var b=m.parentNode.querySelector('.st-buka'); _susunMenuTutup(null); if(b){ try{ b.focus(); }catch(e){} }
+},true);
+document.addEventListener('click',function(ev){ var t=ev.target, pn=(t&&t.closest)?t.closest('.susun .st-add'):null; _susunMenuTutup(pn?pn.querySelector('.st-menu'):null); });
+/* pastikan sebuah nama ada di katalog (perawatan yang ditulis manual, atau nama dari handoff lama) -> ikut tampil di menu semua tahap */
 function _susunPastikan(p,j,n){
-  n=_susunBersih(n); var kat=window._katalog[p]; if(!n||!kat) return null;
-  var grp=document.querySelector('#susun_'+p+' .sg-grp[data-j="'+j+'"]'); if(!grp) return null;
-  if(kat[j].indexOf(n)<0){ kat[j].push(n); var row=_susunBaris(p,j,n); grp.insertBefore(row,grp.querySelector('.sg-add')); return row; }
-  var rs=grp.querySelectorAll('.sg-row'); for(var i=0;i<rs.length;i++){ if(rs[i].getAttribute('data-n')===n) return rs[i]; }
-  return null;
+  n=_susunBersih(n); var kat=window._katalog[p]; if(!n||!kat||!kat[j]) return null;
+  var sama=kat[j].filter(function(x){ return x.toLowerCase()===n.toLowerCase(); })[0]; if(sama) return sama;
+  kat[j].push(n); _susunMenuIsi(p); return n;
 }
 function initSusun(){
   ['acne','melasma'].forEach(function(p){
@@ -3157,21 +3196,24 @@ function initSusun(){
       b.querySelector('table[data-j="m"] tbody').appendChild(_susunBarisRx('m',null));
       b.addEventListener('input',function(){ _susunSinkron(p); });
     });
-    /* matriks */
+    /* satu panel per tahap: yang dipilih, dropdown pilihan (boleh lebih dari satu), dan baris tulis manual */
     wadah.innerHTML='';
-    wadah.style.setProperty('--sgw',(_susunKunci(p).length*50)+'px');
-    SUSUN_JENIS.forEach(function(x){
-      var grp=document.createElement('div'); grp.className='sg-grp'; grp.setAttribute('data-j',x[0]);
-      grp.innerHTML='<div class="sg-gh"><span>'+x[1]+'</span><span>Tahap</span></div>';
-      kat[x[0]].forEach(function(n){ grp.appendChild(_susunBaris(p,x[0],n)); });
-      var add=document.createElement('div'); add.className='sg-add';
-      var inp=document.createElement('input'); inp.type='text'; inp.className='sg-lain'; inp.placeholder='lainnya — ketik nama'; inp.setAttribute('aria-label','Tambah '+x[1].toLowerCase()+' lain');
-      var bt=document.createElement('button'); bt.type='button'; bt.textContent='Tambah';
-      var tambahLain=function(){ var v=_susunBersih(inp.value); if(!v) return; var row=_susunPastikan(p,x[0],v); inp.value=''; if(row){ var f=row.querySelector('button'); if(f){ try{ f.focus(); }catch(e){} } } };
-      bt.onclick=tambahLain; inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tambahLain(); } });
-      add.appendChild(inp); add.appendChild(bt); grp.appendChild(add); wadah.appendChild(grp);
+    _susunKunci(p).forEach(function(k){
+      var nama=(typeof _tahapLabel==='function')?_tahapLabel(p,k):('Tahap '+k);
+      var pn=document.createElement('div'); pn.className='st-panel'; pn.setAttribute('data-k',k);
+      pn.innerHTML='<div class="st-h"><b>'+_hesc(nama)+'</b><span class="st-st"></span></div><ul class="st-list"></ul>'+
+        '<div class="st-add"><button type="button" class="st-buka" aria-expanded="false">Pilih perawatan</button>'+
+        '<div class="st-man"><select class="st-jenis" aria-label="Jenis perawatan yang ditulis untuk '+_hesc(nama)+'"><option value="p">Prosedur</option><option value="o">Obat oles</option><option value="m">Obat minum</option></select>'+
+        '<input type="text" class="st-ketik" placeholder="tulis manual" aria-label="Perawatan lain untuk '+_hesc(nama)+'"><button type="button" class="st-tambah">Tambah</button></div>'+
+        '<div class="st-menu" hidden></div></div>';
+      var buka=pn.querySelector('.st-buka'), menu=pn.querySelector('.st-menu'), ketik=pn.querySelector('.st-ketik'), jenis=pn.querySelector('.st-jenis');
+      buka.onclick=function(){ var mau=menu.hidden; _susunMenuTutup(menu); menu.hidden=!mau; buka.setAttribute('aria-expanded',mau?'true':'false');
+        if(mau){ var f=[].filter.call(menu.querySelectorAll('.st-it'),function(i){ return !i.hidden; })[0]; if(f){ try{ f.focus(); }catch(e){} } } };
+      var tulis=function(){ var v=_susunBersih(ketik.value); if(!v) return; var n=_susunPastikan(p,jenis.value,v); if(n) susunSet(p,jenis.value,n,k,true); ketik.value=''; try{ ketik.focus(); }catch(e){} };
+      pn.querySelector('.st-tambah').onclick=tulis; ketik.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); tulis(); } });
+      wadah.appendChild(pn);
     });
-    _susunSinkron(p);
+    _susunMenuIsi(p); _susunSinkron(p);
   });
 }
 /* susunan saat ini: [{tahap,label,prosedur[],oles[{nama,obat,jadwal,cara,durasi}],minum[...]}] — hanya tahap yang berisi */
@@ -3814,7 +3856,7 @@ function _progDetail(){
         return;
       }
       if(e.classList&&e.classList.contains('tx-extra')) return;  /* ditangani _faktorExtra dengan konteks faktor */
-      if(e.classList&&e.classList.contains('sg-lain')) return;   /* kotak "lainnya" di susun-tahap: baru berarti setelah ditekan Tambah */
+      if(e.closest&&e.closest('.susun')) return;   /* kotak tulis-manual & pilihan jenis di susun-tahap: baru berarti setelah ditekan Tambah */
       var v=(e.value||'').trim(); if(!v) return;
       var lab=e.closest('.f')||e.closest('.field')||e.closest('.hcell')||e.closest('.qline');
       var key=lab?((lab.querySelector('label,.lab,.field-label,.q')||{}).textContent||''):'';
@@ -5170,7 +5212,7 @@ function muatIntakeHub(){
 }
 /* ===== BUKA ASESMEN TERSIMPAN (potret form di handoff) ===== */
 function _formKontrol(){ return [].filter.call(document.querySelectorAll('input,textarea,select'),function(e){
-  return e.type!=='file' && !e.closest('.mdlg-bg') && !e.closest('#ldlg') && !/^(cfg_|ldlg_|mdlg_)/.test(e.id||'') && !/_sel$/.test(e.id||'') && !(e.closest&&e.closest('label.ff-lain')); }); }   /* *_sel = dropdown tampilan, nilainya ada di input pasangannya */
+  return e.type!=='file' && !e.closest('.mdlg-bg') && !e.closest('#ldlg') && !/^(cfg_|ldlg_|mdlg_)/.test(e.id||'') && !/_sel$/.test(e.id||'') && !(e.closest&&(e.closest('label.ff-lain')||e.closest('.susun'))); }); }   /* *_sel = dropdown tampilan, nilainya ada di input pasangannya */
 function _rxTabel(){ return [].slice.call(document.querySelectorAll('table.rx-table, #hr_rxTable')); }
 function _formSnap(){
   var polos=function(o){ if(!o) return null; var c=JSON.parse(JSON.stringify(o)); delete c._form; return c; };
