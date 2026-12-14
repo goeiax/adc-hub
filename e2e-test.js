@@ -329,12 +329,14 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
     check('F2: ringkasan intake tampil', $(a.d, 'intake_box').style.display !== 'none');
     { const sp = await open('ADC_Form2_Asesmen_Umum_Dokter.html'); await sleep(40); const W = sp.w, D = sp.d, pn = k => D.querySelector('#susun_acne .st-panel[data-k="' + k + '"]'), isi = k => [...pn(k).querySelectorAll('.st-list li')].map(l => l.getAttribute('data-j') + ':' + l.getAttribute('data-n'));
       const buka = pn(2).querySelector('.st-buka'), menu = pn(2).querySelector('.st-menu'), it = n => [...menu.querySelectorAll('.st-it')].find(b => b.getAttribute('data-n') === n), dO = W._katalog.acne.o[0];
-      buka.click(); const terbuka = !menu.hidden && buka.getAttribute('aria-expanded') === 'true'; it('Excel V').click(); it('Peeling').click(); it(dO).click();
-      const multi = !menu.hidden && isi(2).join('|') === 'p:Peeling|p:Excel V|o:' + dO || (!menu.hidden && isi(2).length === 3 && isi(2).includes('o:' + dO));
+      buka.click(); const terbuka = !menu.hidden && buka.getAttribute('aria-expanded') === 'true'; it('Excel V').click();
+      const tutupSendiri = menu.hidden && buka.getAttribute('aria-expanded') === 'false' && isi(2).join('|') === 'p:Excel V';
+      buka.click(); it('Peeling').click(); buka.click(); it(dO).click();
+      const multi = tutupSendiri && menu.hidden && isi(2).length === 3 && isi(2).includes('o:' + dO) && isi(2).includes('p:Peeling');
       const sembunyi = it('Excel V').hidden && !it('Glow Peel').hidden && !pn(1).querySelector('.st-it[data-n="Excel V"]').hidden;
       pn(2).querySelector('.st-jenis').value = 'm'; pn(2).querySelector('.st-ketik').value = 'Obat Manual 10 mg'; pn(2).querySelector('.st-tambah').click();
       const trM = [...D.querySelectorAll('#ac_block-2 table[data-j="m"] tbody tr')].find(t => t.getAttribute('data-n') === 'Obat Manual 10 mg');
-      check('Susun tahap (panel): dropdown per tahap bisa memilih lebih dari satu tanpa menutup; butir terpilih hilang dari menu tahap itu saja; tulis manual dengan jenis (prosedur / obat oles / obat minum) masuk ke tahap dan ke tabel resep yang benar, lalu tersedia di menu tahap lain',
+      check('Susun tahap (panel): dropdown per tahap menutup sendiri setelah satu pilihan dan bisa dibuka lagi untuk memilih berikutnya (lebih dari satu perawatan per tahap); butir terpilih hilang dari menu tahap itu saja; tulis manual dengan jenis (prosedur / obat oles / obat minum) masuk ke tahap dan ke tabel resep yang benar, lalu tersedia di menu tahap lain',
         terbuka && multi && sembunyi && isi(2).includes('m:Obat Manual 10 mg') && !!trM && trM.querySelector('input').value === 'Obat Manual 10 mg' && pn(2).querySelector('.st-ketik').value === '' && !!pn(3).querySelector('.st-it[data-n="Obat Manual 10 mg"]') && W._stage.acne === 2 && pn(2).classList.contains('kini') && /berjalan sekarang/.test(pn(2).querySelector('.st-st').textContent), { isi: isi(2), terbuka, multi, sembunyi });
       [...pn(2).querySelectorAll('.st-list li')].find(l => l.getAttribute('data-n') === 'Peeling').querySelector('.st-x').click(); D.body.dispatchEvent(new W.MouseEvent('click', { bubbles: true }));
       check('Susun tahap (panel): × melepas perawatan dari tahap dan mengembalikannya ke menu; klik di luar menutup dropdown; kontrol panel tidak ikut potret form maupun temuan', !isi(2).includes('p:Peeling') && !it('Peeling').hidden && menu.hidden && !W._progDetail().acne.isian.some(x => x === 'p' || x === 'm') && !W._formKontrol().some(x => x.closest('.susun'))); }

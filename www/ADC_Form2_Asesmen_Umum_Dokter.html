@@ -3147,7 +3147,8 @@ function _susunMenuIsi(p){
     SUSUN_JENIS.forEach(function(x){
       var g=document.createElement('div'); g.className='st-g'; g.textContent=x[1]; m.appendChild(g);
       kat[x[0]].forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.className='st-it'; b.setAttribute('data-j',x[0]); b.setAttribute('data-n',n); b.textContent=n;
-        b.onclick=function(){ susunSet(p,x[0],n,k,true); }; m.appendChild(b); });
+        /* satu pilihan -> barisnya muncul di daftar tahap, menu menutup, fokus kembali ke tombolnya (buka lagi untuk memilih berikutnya) */
+        b.onclick=function(){ susunSet(p,x[0],n,k,true); _susunMenuTutup(null); var bk=pn.querySelector('.st-buka'); if(bk){ try{ bk.focus(); }catch(e){} } }; m.appendChild(b); });
     });
   });
 }
