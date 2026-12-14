@@ -866,7 +866,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
       const ph = ok.w._katalog.acne.m;   /* sejak 14 Des 2026: daftar obat minum NYATA klinik (sheet dokter/farmasi) — isotretinoin & antibiotik tersedia sebagai pilihan bermerek */
       check('Acne selaras Dr. Oku: isotretinoin low-dose pertama, antibiotik terakhir & jangka pendek, tanpa kotak peringatan, BPO dulu, triase risiko bekas, Panduan §8',
         ph.includes('Anti Acne Cap (Treviso) 10mg') && ph.some(n => /Azithromycin|Doxicor|SICLIDON/.test(n)) && !ok.d.querySelector('#ac_block-2 .warn-box') /* kotak peringatan dihapus 2026-10-23 atas permintaan; rinciannya di Panduan §8 */ &&
-        ok.w._katalog.acne.o.length > 20 && ok.w._katalog.acne.o.every(n => ['Acne', 'Retinoid malam', 'Antibiotik topikal'].includes(ok.w._produkByName(n).k)) && oral.length === 1 && [...ok.d.querySelectorAll('#ovl_acne .qline .q')].some(q => /risiko bekas/i.test(q.textContent)) &&
+        ok.w._katalog.acne.o.length > 20 && ok.w._katalog.acne.o.every(n => ok.w._produkByName(n).p === 'acne') && ok.w._katalog.melasma.o.every(n => { const x = ok.w._produkByName(n); return x.p === 'melasma' || x.k === 'Sunscreen'; }) && ok.w.ADC_PRODUK.every(x => !!x.p) && !!ok.w._produkByName('ADC Anti-Inflammation') && !ok.w._produkByName('ADC anti-inflamantion') && oral.length === 1 && [...ok.d.querySelectorAll('#ovl_acne .qline .q')].some(q => /risiko bekas/i.test(q.textContent)) &&
         /id="oku"/.test(fs.readFileSync(path.join('www', 'ADC_Panduan_Pengisian_Form.html'), 'utf8')), ph); }
     /* ===== 5h. pemilih produk resep ===== */
     { const rp = await open('ADC_Form2_Asesmen_Umum_Dokter.html');

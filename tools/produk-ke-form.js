@@ -21,7 +21,10 @@ const FORM = path.join(ROOT, 'ADC_Form2_Asesmen_Umum_Dokter.html');
 const DRY = process.argv.includes('--dry');
 
 /* ---- baca xlsx ---- */
-const get = (p) => execSync(`unzip -p "${XLSX}" ${p}`, { maxBuffer: 50e6 }).toString('utf8');
+/* unzip bila ada; di Windows tanpa unzip pakai tar bawaan (bsdtar membaca zip) */
+const get = (p) => { const o = { maxBuffer: 50e6, stdio: ['ignore', 'pipe', 'ignore'] };
+  try { return execSync(`unzip -p "${XLSX}" ${p}`, o).toString('utf8'); }
+  catch (e) { return execSync(`"${process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : 'tar'}" -xOf "${XLSX}" ${p}`, o).toString('utf8'); } };
 const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 const ss = [...get('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => unesc([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join('')));
 const sheets = [...get('xl/workbook.xml').matchAll(/<sheet name="([^"]+)" sheetId="(\d+)"/g)].map(m => ({ name: unesc(m[1]), id: m[2] }));
@@ -87,6 +90,23 @@ const out = produk.map(p => {
   const pc = pisahCara(p.cara);
   return { n: p.nama, b: p.bahan, k: kategori(p.nama, p.bahan, p.katAsli), s: p.sumber, j: pc.jadwal, c: pc.cara, q: p.qty, g: p.guna };
 });
+/* ---- hasil review dokter/farmasi (tools/produk-review.json, dari tools/produk-review-tarik.js) ----
+   nama yang dibetulkan, Program (p: acne|melasma|hair|semua|umum) dan "Hapus dari katalog". Tanpa berkas itu: lewati. */
+const REVIEW = path.join(__dirname, 'produk-review.json');
+const NAMA_LAMA = { 'adc repair cream moisturaizer 10gr': 'adc repair cream moisturizer 10gr', 'adc anti-inflamantion': 'adc anti-inflammation' };
+if (fs.existsSync(REVIEW)) {
+  const PROG = { 'acne': 'acne', 'melasma': 'melasma', 'hair-loss': 'hair', 'semua (pendukung)': 'semua' };
+  const rv = {}; JSON.parse(fs.readFileSync(REVIEW, 'utf8')).baris.forEach(b => { rv[b.nama.toLowerCase()] = b; });
+  let cocok = 0, hapus = 0; const tak = [];
+  for (let i = out.length - 1; i >= 0; i--) {
+    const kunci = out[i].n.toLowerCase(), b = rv[kunci] || rv[NAMA_LAMA[kunci]];
+    if (!b) { tak.push(out[i].n); continue; }
+    cocok++;
+    if (/^hapus/i.test(b.status)) { out.splice(i, 1); hapus++; continue; }
+    out[i].n = b.nama; out[i].p = PROG[b.program.toLowerCase()] || 'umum';
+  }
+  console.log('review:', cocok, 'cocok ·', hapus, 'dihapus' + (tak.length ? ' · TIDAK ADA di sheet review: ' + tak.join('; ') : ''));
+}
 /* ringkasan */
 const cnt = {}; out.forEach(p => { cnt[p.k] = (cnt[p.k] || 0) + 1; });
 console.log('produk:', out.length, '(MedEx', out.filter(p => p.s === 'MedEx').length, '· OTC', out.filter(p => p.s === 'OTC').length + ')');
