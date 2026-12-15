@@ -691,6 +691,7 @@ label.opt.lbl-hamil{border:1.5px solid var(--accent-deep,#8E4A33);background:#FB
 .modebar button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
 .modebar .ket{font-size:12px;color:var(--ink-muted);}
 body.mode-kontrol .vis-awal{display:none;}
+.k1-lama,.row.k1-lama{display:none !important;}   /* .row punya display:grid !important — perlu kekhususan lebih tinggi; kontrol: satu bagian saja, satu kolom dokter (#d1_dokter) */
 body:not(.mode-kontrol) .vis-kontrol{display:none;}
 .kunj-strip{display:flex;gap:16px;flex-wrap:wrap;border:1px solid var(--line-strong);
   border-left:4px solid var(--accent-deep);background:var(--surface-quiet);padding:8px 12px;margin:6px 0 10px;font-size:13px;}
@@ -2024,8 +2025,10 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
   </div>
   <div class="vis-kontrol">
   
-  <div class="sec"><span class="n">K1</span>Evaluasi kunjungan ini</div>
-  <div class="row">
+  <!-- Kontrol = SATU bagian dengan Pemeriksaan & diagnosis (Alex 2026-12-15): judul K1 dan kolom dokter kedua disembunyikan (.k1-lama),
+       tetap di DOM supaya id, potret _form lama dan pembaca lain tidak berubah. Dokter pemeriksa = #d1_dokter, terisi dari handoff. -->
+  <div class="sec k1-lama"><span class="n">K1</span>Evaluasi kunjungan ini</div>
+  <div class="row k1-lama">
     <div class="f s4"><label class="lab" for="k1_dokter">Dokter pemeriksa hari ini<span class="req">wajib</span></label><input class="in" id="k1_dokter" placeholder="dr. …, Sp.DVE"></div>
     <div class="f w2 s8"><span class="lab">&nbsp;</span></div>
   </div>
@@ -2970,9 +2973,7 @@ function _programDerajat(a){ var p=(a&&a.program)||'', d=(a&&a.derajat)||''; if(
   if(p&&d){ var kata=d.split(/\s+/)[0]; if(kata&&kata.length>3&&p.toLowerCase().split(/[\/\s]+/).indexOf(kata.toLowerCase())>=0) d=d.slice(kata.length).trim(); }
   return [p,d].filter(Boolean).join(' — '); }
 function _dokterKini(){
-  return (_mode==='kontrol')
-    ? (_v('k1_dokter')||_v('d1_dokter'))
-    : (_v('d1_dokter')||_v('k1_dokter'));
+  return _v('d1_dokter')||_v('k1_dokter');   /* satu kolom dokter di kedua mode; k1_dokter hanya terisi di asesmen lama yang dibuka kembali */
 }
 function activeProgs(){ return PROGS.filter(progFilled); }
 /* Program yang berlaku untuk kunjungan ini = yang diisi hari ini ATAU yang sudah
@@ -4613,7 +4614,7 @@ function reqStatus(){
     /* Di kontrol, diagnosis & program sudah ditetapkan di kunjungan awal.
        IGA tetap di depan bar WAJIB — itulah angka yang dicatat hari ini. */
     out.push({label:'Handoff dimuat',          ok:!hoBelumDimuat()||_ck('ho_absen'), go:'hobar'});
-    out.push({label:'Dokter pemeriksa',        ok:!!_dokterKini(), go:'k1_dokter'});
+    out.push({label:'Dokter pemeriksa',        ok:!!_dokterKini(), go:'d1_dokter'});
     metricStatus().forEach(function(m){ if(m.label.indexOf('IGA')===0) out.push(m); });
     out.push(alergi);
     out.push({label:'Hasil vs kunjungan lalu', ok:!!_v('k1_hasil'), go:'k1_hasil'});
@@ -5295,6 +5296,7 @@ function applyHandoff(h){
       if(h.pasien&&_identitasBeda(h.pasien)&&!_gantiIdentitas(h.pasien)) return;
       function put(id,val){var el=document.getElementById(id); if(el&&val&&!el.value) el.value=val;}
       put('h_owner',a.dokter);
+      put('d1_dokter',a.dokter);   /* dokter pemeriksa sudah diketahui dari handoff — bisa diganti bila hari ini dokter lain */
       put('h_fase',_programDerajat(a));
       put('h_last',[(a.diagnosis||a.hasil),a.tanggal].filter(Boolean).join(' · '));
       put('h_next',a.instruksi_kontrol||a.remarks);

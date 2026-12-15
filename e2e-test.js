@@ -709,7 +709,8 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
     check('F2 kontrol: bar wajib menagih IGA/hasil/dll (belum diisi; dokter pemeriksa terisi dari akun hub)', ['Hasil vs kunjungan lalu', 'IGA Acne', 'Remarks berikutnya', 'Ritme kontrol', 'Sign-off dokter'].every(l => baru.includes(l)), baru);
     b.w.updateReq();
     check('F2 kontrol: gerbang obat melihat resep yang DIBAWA dari handoff (modal tak dibuka)', b.w._obatBerisiko().includes('Tretinoin 0,025%') && $(b.d, 'lbl_skrining').style.display !== 'none', b.w._obatBerisiko());
-    set(b.d, 'k1_dokter', 'dr. Pengganti, Sp.DVE'); set(b.d, 'k1_hasil', 'Lesi aktif berkurang');
+    check('F2 kontrol: SATU bagian — judul "Evaluasi kunjungan ini" & kolom dokter kedua disembunyikan (.k1-lama), dokter pemeriksa terisi (akun hub / handoff) di #d1_dokter, chip WAJIB dokter menuju #d1_dokter', $(b.d, 'k1_dokter').closest('.row').classList.contains('k1-lama') && [...b.d.querySelectorAll('.step[data-step="1"] .sec:not(.k1-lama)')].length === 1 && /\.k1-lama,\.row\.k1-lama\{display:none !important;\}/.test(fs.readFileSync(path.join('www', 'ADC_Form2_Asesmen_Umum_Dokter.html'), 'utf8')) && !!$(b.d, 'd1_dokter').value && !$(b.d, 'k1_dokter').value && b.w._dokterKini() === $(b.d, 'd1_dokter').value, { d1: $(b.d, 'd1_dokter').value, k1: $(b.d, 'k1_dokter').value });
+    set(b.d, 'd1_dokter', 'dr. Pengganti, Sp.DVE'); set(b.d, 'k1_hasil', 'Lesi aktif berkurang');
     b.w.setIGA('ac_iga', '1');
     check('F2: IGA delta=2 & sukses', (() => { const g = b.w.igaData('acne'); return g && g.baseline === 3 && g.kini === 1 && g.delta === 2 && g.sukses === true; })(), b.w.igaData('acne'));
     check('F2: label arah otomatis berbahasa ("Acne turun 2 (−2)")', /Acne turun 2 \(−2\)/.test($(b.d, 'k1_arah').value), $(b.d, 'k1_arah').value);
@@ -747,7 +748,7 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
     check('F2: IGA baseline di kunjungan 3 masih 3', c.w.igaData('acne') === null || c.w._igaBaseline('acne') === 3, c.w._igaBaseline('acne'));
     const cbUbah = [...c.d.querySelectorAll('#ovl_acne label.ck input[type="checkbox"]')].find(x => !x.checked && !x.closest('.stage-block') && !x.closest('.susun') && !x.closest('label.ff-lain') && !x.closest('.ff-table')), cbTeks = cbUbah.closest('label').textContent.replace(/\s+/g, ' ').trim();
     cbUbah.checked = true; cbUbah.dispatchEvent(new c.w.Event('change', { bubbles: true }));
-    set(c.d, 'k1_dokter', 'dr. Uji, Sp.DVE'); set(c.d, 'k1_hasil', 'Stabil'); c.w.setIGA('ac_iga', '0');
+    set(c.d, 'd1_dokter', 'dr. Uji, Sp.DVE'); set(c.d, 'k1_hasil', 'Stabil'); c.w.setIGA('ac_iga', '0');
     set(c.d, 'd5_iv', '14'); set(c.d, 'd5_start', '2026-11-02'); set(c.d, 'd7_remarks', 'Selesai'); await signoff(c, { batal: true });
     check('F2 D7: Batal pada PIN saat sign-off -> centang DILEPAS, chip amber "Belum ditandatangani"', /Belum ditandatangani/.test($(c.d, 'd8_ttd').textContent) && $(c.d, 'd8_ttd').classList.contains('warn') && !$(c.d, 'd8_signoff').checked && !c.w._ttd, $(c.d, 'd8_ttd').textContent);
     $(c.d, 'd8_signoff').checked = true;   /* centang tanpa dialog (mis. form lama) -> PIN diminta saat Terbitkan */
