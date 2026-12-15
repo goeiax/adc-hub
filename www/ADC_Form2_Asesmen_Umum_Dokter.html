@@ -840,7 +840,7 @@ input::placeholder,textarea::placeholder{color:var(--ink-faint) !important;font-
 .btn:hover{background:rgba(245,239,230,.16) !important;border-color:rgba(245,239,230,.5) !important;color:#fff !important;}
 .btn.tan{background:var(--accent-act) !important;border-color:var(--accent-act) !important;color:#fff !important;}
 .btn.tan:hover{background:var(--accent-deep) !important;border-color:var(--accent-deep) !important;}
-.toolbar{padding:14px 36px;position:static;}   /* tidak lengket: bilah WAJIB/mode (.ctlbar) yang perlu menempel saat digulir, bukan toolbar */
+.toolbar{padding:14px 36px;position:sticky;top:0;z-index:10;}   /* lengket (Alex 2026-12-15); bilah WAJIB (.ctlbar) menempel tepat di bawahnya lewat --tbh (diukur _tbTinggi) */
 .tb-actions .btn{white-space:nowrap;min-height:44px;}   /* 1024: label tombol tidak boleh patah 3 baris */
 /* satu tombol muat sesuai mode — yang lain tetap di DOM (id & setMode tak berubah), hanya disembunyikan */
 body:not(.mode-kontrol) #tb_muatho{display:none;}
@@ -1097,6 +1097,7 @@ body.showall .step{display:block;}
 .ttdst.ok{color:var(--green-text,#5F6C50);font-weight:600;}
 .ttdst.warn{display:inline-block;flex-basis:auto;color:var(--accent-deep,#8E4A33);background:#FBEDE8;border:1px solid var(--accent-deep,#8E4A33);border-radius:999px;padding:5px 11px;font-weight:600;}
 /* aksi penutup alur: Terbitkan di akhir langkah 6, lebih berat dari Lanjut biasa */
+.stepnav .nb-cetak{margin-left:auto;}   /* di sebelah Terbitkan, bergaris (bukan aksi maju) */
 .stepnav .nb-terbit{background:var(--ink);border-color:var(--ink);color:var(--canvas);font-weight:620;padding:13px 28px;}
 .stepnav .nb-terbit:hover{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff;}
 /* menu "Lainnya" di toolbar (utilitas yang jarang dipakai: cetak semua, reset) */
@@ -1766,7 +1767,7 @@ body.mode-kontrol #rb2 .rl::after{content:' — dilewati';font-size:12px;font-we
 .dxblk{margin-top:26px;}
 
 /* ==== Bar kontrol satu baris: jenis kunjungan + status wajib (permintaan Alex 23 Sep) ==== */
-.ctlbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+.ctlbar{position:sticky;top:var(--tbh,0px);z-index:9;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
   padding:6px 36px;background:var(--surface-quiet);border-bottom:1px solid var(--line);}
 .ctlbar .modebar,.ctlbar .reqbar{position:static;display:flex !important;flex-wrap:nowrap;align-items:center;
   padding:0 !important;border:none !important;background:none !important;gap:6px;white-space:nowrap;flex:0 0 auto;}
@@ -1839,7 +1840,6 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
     <div class="tb-more"><button type="button" class="btn" id="tb_more" aria-haspopup="menu" aria-expanded="false" aria-controls="tbmenu" onclick="tbMenu()">Lainnya &#9662;</button>
       <div class="tbmenu" id="tbmenu" role="menu" aria-label="Aksi lain">
         <button type="button" role="menuitem" id="tb_buka" onclick="tbMenu(false);bukaAsesmenHub()">Buka asesmen tersimpan&hellip; <small>yang sudah terbit — cetak ulang / koreksi</small></button>
-        <button type="button" role="menuitem" onclick="tbMenu(false);cetakSemua()">Cetak / Simpan PDF <small>lembar asesmen dokter 1 halaman</small></button>
         <button type="button" role="menuitem" onclick="tbMenu(false);printAll()">Cetak semua form program</button>
         <a role="menuitem" href="ADC_Panduan_Pengisian_Form.html" target="_blank" rel="noopener" onclick="tbMenu(false)">Panduan pengisian <small>buka di tab baru</small></a>
         <button type="button" role="menuitem" class="danger" onclick="tbMenu(false);resetForm()">Reset form&hellip;</button>
@@ -2234,7 +2234,7 @@ document.addEventListener('DOMContentLoaded',function(){ var n=document.querySel
     <div class="dc-note" id="terbit_done_note"></div>
     <div class="dc-b"><button type="button" onclick="bukaRingkasanHandoff()">Buka ringkasan handoff</button><button type="button" onclick="unduhHandoffJSON()">Unduh JSON</button><button type="button" onclick="cetakSemua()">Cetak / Simpan PDF</button><button type="button" class="pri" onclick="resetForm('berikut')">Pasien berikutnya</button></div>
   </div>
-  <div class="stepnav no-print"><button type="button" class="nb" onclick="goStep(4)">&lsaquo; Kembali</button><button type="button" class="nb nb-p nb-terbit" onclick="issueHandoff()">Terbitkan Handoff</button></div></section>
+  <div class="stepnav no-print"><button type="button" class="nb" onclick="goStep(4)">&lsaquo; Kembali</button><button type="button" class="nb nb-cetak" onclick="cetakSemua()" title="Lembar asesmen dokter 1 halaman">Cetak / Simpan PDF</button><button type="button" class="nb nb-p nb-terbit" onclick="issueHandoff()">Terbitkan Handoff</button></div></section>
   <div class="foot">
     <div class="l">Pertanyaan di antara kunjungan? WhatsApp <b>+62 821 30144778</b><br>Tips perawatan: <b>@adc.skinexpert</b><br>Simpan salinan ini dan tunjukkan di setiap kunjungan.</div>
     <div class="r"><div class="nm">AESTHETIC DERMA CENTRE</div>Jl. Ir. H. Djuanda 88, Bandung<br>Form 2 dari 2 · Asesmen umum dokter</div>
@@ -6117,6 +6117,13 @@ function updateIgaCards(){
   var cu=document.getElementById('igacard_umum'); if(cu) cu.style.display=(anyCard&&!(u&&u.value!==''))?'none':'';
   syncIGAseg();
 }
+/* tinggi toolbar lengket → --tbh, supaya .ctlbar menempel di bawahnya; 0 bila toolbar statis (ponsel) */
+function _tbTinggi(){ try{ var t=document.querySelector('.toolbar'); if(!t) return; var lengket=getComputedStyle(t).position==='sticky';
+  document.documentElement.style.setProperty('--tbh',(lengket?Math.floor(t.getBoundingClientRect().height):0)+'px'); }catch(e){} }
+window.addEventListener('load',_tbTinggi); window.addEventListener('resize',_tbTinggi);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(_tbTinggi);
+/* chip HUB / tombol muat bisa mengubah tinggi toolbar setelah muat */
+try{ if(window.ResizeObserver){ var _tbRO=new ResizeObserver(_tbTinggi), _tbEl=document.querySelector('.toolbar'); if(_tbEl) _tbRO.observe(_tbEl); } }catch(e){}
 </script>
 </body>
 </html>
