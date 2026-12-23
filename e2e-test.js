@@ -18,7 +18,7 @@ fs.copyFileSync(path.join(SRC, 'server.js'), path.join(WORK, 'server.js'));
 fs.cpSync(path.join(SRC, 'www'), path.join(WORK, 'www'), { recursive: true });
 fs.writeFileSync(path.join(WORK, 'config.json'), JSON.stringify({ port: 3791, key: 'adc-test', webhook: 'https://hook.test/adc', backup_dir: path.join(WORK, 'backup'), backup_jam: 1 }));
 /* NeoSoft tiruan (mock) — hub menjawab identitas by RM tanpa database */
-fs.writeFileSync(path.join(WORK, 'neosoft.json'), JSON.stringify({ mock: { 'RM-NEO-01': { nama: 'Pasien NeoSoft', nik: '3273019900000001', tgl_lahir: '1990-05-17', kelamin: 'P', wa: '081277770001', kota: 'Bandung' } } }));
+fs.writeFileSync(path.join(WORK, 'neosoft.json'), JSON.stringify({ mock_harga: [{ k: 'T-1', n: 'ADC Acne Basic Peel', t: 'service', h: 675000, c: 'Chemical Peeling' }, { k: 'T-2', n: 'ADC 3 Step Peel', t: 'service', h: 1500000, c: 'Chemical Peeling' }, { k: 'T-3', n: 'Free ADC Glow Peel', t: 'service', h: 0, c: 'Chemical Peeling' }, { k: 'P-9', n: 'Krim Uji 10 g', t: 'product', h: 120000, c: 'OTC' }], mock: { 'RM-NEO-01': { nama: 'Pasien NeoSoft', nik: '3273019900000001', tgl_lahir: '1990-05-17', kelamin: 'P', wa: '081277770001', kota: 'Bandung' } } }));
 /* pengguna uji (users.json dibaca server saat start; PIN di-hash scrypt seperti tools/pengguna.js) */
 const crypto = require('crypto');
 const PIN = { admin: '111111', dokter: '222222', perawat: '333333', cs: '444444' };
@@ -112,6 +112,8 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
     check('hub: RM tak dikenal -> 404', (await fetch(BASE + '/api/pasien/NOPE', { headers: Hd('perawat') })).status === 404);
     check('hub: CS boleh lihat daftar, TIDAK boleh simpan intake (403)', (await fetch(BASE + '/api/pasien', { headers: Hd('cs') })).status === 200 &&
       (await fetch(BASE + '/api/intake', { method: 'POST', headers: Hd('cs', true), body: JSON.stringify({ doc: 'ADC-INTAKE', pasien: { rm: 'RM-CS' } }) })).status === 403);
+    { const r = await fetch(BASE + '/api/harga', { headers: Hd('perawat') }); const j = await r.json(); const r401 = await fetch(BASE + '/api/harga', { headers: Hd() });
+      check('Daftar harga: GET /api/harga -> katalog NeoSoft (kode, nama, jenis, harga) tanpa butir berharga 0; ping mengumumkan harga:true; tanpa sesi 401', r.status === 200 && j.ok && j.sumber === 'neosoft' && j.baris.length === 3 && j.baris[0].k === 'T-1' && j.baris[0].h === 675000 && !j.baris.some(x => !x.h) && ping.harga === true && r401.status === 401, { n: (j.baris || []).length, st: r401.status }); }
     /* NeoSoft (mock): ping mengumumkan, endpoint by RM, 404 untuk RM asing, butuh sesi */
     check('NeoSoft: /api/ping mengumumkan neosoft:true (mock terpasang)', ping.neosoft === true, ping);
     { const r = await fetch(BASE + '/api/neosoft/RM-NEO-01', { headers: Hd('perawat') }); const j = await r.json();
@@ -315,6 +317,16 @@ const lastDlg = (s, t) => s.dialogs.filter(x => !t || x.type === t).slice(-1)[0]
         W._rpPasang([{ k: 'menunggu', label: 'Bisa menunggu', isi: 'N', alasan: 'na', waktu: 'nw', biaya: '5' }], true);
         const persis = $(D, 'rp_now_isi').value === '' && $(D, 'rp_nanti_isi').value === 'N' && $(D, 'rp_nanti_biaya').value === '5';
         W._rpPasang([], true);
+        { const pr = W.ADC_PRODUK.find(x => x.kode), ob = W.ADC_OBAT_MINUM.find(x => x.kode);
+          W._harga = { st: 'ok', t: Date.now(), baris: [{ k: 'T-1', n: 'ADC Acne Basic Peel', t: 'service', h: 675000, c: '' }, { k: 'T-2', n: 'ADC 3 Step Peel', t: 'service', h: 1500000, c: '' }, { k: 'T-3', n: 'Contoh Peeling', t: 'service', h: 100000, c: '' }, { k: pr.kode, n: 'nama neosoft lain', t: 'product', h: 330000, c: '' }, { k: ob.kode, n: 'x', t: 'product', h: 9000, c: '' }] };
+          const t1 = W._rpBiayaTeks('Acne: Peeling, ' + pr.n + ', ' + ob.n + ', Injeksi Rejuran'), t2 = W._rpBiayaTeks('Ekstraksi komedo (forceps, tanpa jarum)');
+          $(D, 'rp_now_isi').value = 'Peeling'; W._rpBiayaSinkron(); const auto = $(D, 'rp_now_biaya').value;
+          $(D, 'rp_now_biaya').value = 'Rp 700 rb (kasir)'; W._rpBiayaSinkron(); const tetap = $(D, 'rp_now_biaya').value === 'Rp 700 rb (kasir)';
+          W._harga = { st: 'gagal', err: 'uji' }; W._rpBiayaSinkron(); const st = $(D, 'rp_harga_t').textContent;
+          $(D, 'rp_now_isi').value = ''; $(D, 'rp_now_biaya').value = ''; $(D, 'rp_now_biaya').removeAttribute('data-auto'); W._harga = { st: 'mati' };
+          check('Perkiraan biaya dari daftar harga: prosedur = kisaran layanan NeoSoft (tanpa "Contoh"), produk & obat minum lewat kode, total di depan, yang tak berharga disebut "belum termasuk"; mengisi kolom kosong tanpa menimpa ketikan kasir; gagal ambil -> isi manual',
+            /^± Rp 1 jt–1,8 jt \(/.test(t1) && /Peeling Rp 675 rb–1,5 jt\/sesi/.test(t1) && t1.includes(pr.n + ' Rp 330 rb') && t1.includes(ob.n + ' Rp 9 rb/satuan') && /belum termasuk: Injeksi Rejuran$/.test(t1) && t2 === '' &&
+            auto === 'Peeling Rp 675 rb–1,5 jt/sesi' && tetap && /diisi manual/.test(st) && W.ADC_PRODUK.every(x => x.kode), { t1, t2, auto, tetap, st }); }
         check('Rencana untuk pasien — kontrol: alasan/waktu/biaya kunjungan lalu ikut hanya bila rekomendasinya sama; buka asesmen tersimpan memasang persis', ikut && tidakIkut && persis, { ikut, tidakIkut, persis }); }
       { a.w.setMode('kontrol'); const k = $(a.d, 'tb_muatho').classList.contains('tan') && !$(a.d, 'tb_muat1').classList.contains('tan'); a.w.setMode('awal');
         check('Toolbar: satu tombol muat sesuai mode — Muat Form 1 saat awal, Muat Handoff saat kontrol (yang lain disembunyikan); Cetak di sebelah Terbitkan Handoff, bukan di toolbar', k && $(a.d, 'tb_muat1').classList.contains('tan') && !$(a.d, 'tb_muatho').classList.contains('tan') && !a.d.querySelector('.tb-actions > .btn.tan[onclick="cetakSemua()"]')); }

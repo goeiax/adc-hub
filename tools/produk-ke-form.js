@@ -88,7 +88,7 @@ for (const sh of sheets) {
 }
 const out = produk.map(p => {
   const pc = pisahCara(p.cara);
-  return { n: p.nama, b: p.bahan, k: kategori(p.nama, p.bahan, p.katAsli), s: p.sumber, j: pc.jadwal, c: pc.cara, q: p.qty, g: p.guna };
+  return { n: p.nama, b: p.bahan, k: kategori(p.nama, p.bahan, p.katAsli), s: p.sumber, j: pc.jadwal, c: pc.cara, q: p.qty, g: p.guna, kode: p.kode || undefined };
 });
 /* ---- hasil review dokter/farmasi (tools/produk-review.json, dari tools/produk-review-tarik.js) ----
    nama yang dibetulkan, Program (p: acne|melasma|hair|semua|umum) dan "Hapus dari katalog". Tanpa berkas itu: lewati. */

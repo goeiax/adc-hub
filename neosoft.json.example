@@ -9,6 +9,7 @@
   "identitas": {
     "sql": "SELECT no_rm AS rm, nama_pasien AS nama, nik, tgl_lahir, jenis_kelamin AS kelamin, no_hp AS wa, alamat, kota FROM pasien WHERE no_rm = ? LIMIT 1"
   },
+  "_catatan_harga": "Daftar harga untuk Perkiraan biaya (Form 2, langkah 6) dibaca hub dari katalog NeoSoft dengan query bawaan (GET /api/harga) — tidak perlu diisi. Hanya bila struktur tabel berbeda: tambahkan \"harga\": { \"sql\": \"SELECT ... AS k, ... AS n, ... AS t, ... AS h, ... AS c ...\" } (k kode, n nama, t service/product, h harga, c kategori).",
   "_catatan_mock": "Untuk mencoba tanpa database: hapus host/identitas, isi mock. Hub lalu menjawab dari daftar ini.",
   "_mock_contoh": {
     "RM-000001": {
