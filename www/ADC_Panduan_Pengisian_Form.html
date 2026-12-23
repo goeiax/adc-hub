@@ -163,7 +163,7 @@ Pada <b>kunjungan kontrol</b> (tanpa Form 1) kotak alergi tampil di D0, terisi d
 <h3>D4 · Ritme kontrol (dokter) → D4b · Penjadwalan (perawat, langkah 6 setelah sign-off)</h3>
 <p>Di langkah 6, baris <b>Sekarang</b> di atas selalu menyebut satu aksi berikutnya (tunggu tanda tangan dokter → ritme kontrol → Generate → Simpan → Kirim → Terbitkan); tombol 1-2-3 menjadi stepper (✓ selesai, terakota = giliran sekarang). Tombol Terbitkan tampak redup selama dokter belum menandatangani (masih bisa diklik, dengan peringatan). URL webhook Make.com tidak lagi tampil di langkah ini — diisi otomatis dari hub, atau lewat chip HUB → <b>Atur alamat / kunci hub</b>.</p>
 <ul>
-  <li><b>Dokter</b> menetapkan ritme kontrol + tanggal mulai di D4 (langkah 4, bersama rekomendasi bertahap D5). Blok penjadwalan perawat (D4b) ada di <b>langkah 6, setelah sign-off D7</b>, dan terbuka setelah keduanya terisi. Tombol <b>Terbitkan Handoff</b> ada di akhir langkah 6; salinannya, <b>Cetak semua form program</b> dan <b>Reset form</b> ada di menu <b>Lainnya</b> di bilah atas.</li>
+  <li><b>Dokter</b> menetapkan ritme kontrol + tanggal mulai di D4 (langkah 4, bersama rencana untuk pasien D5). Blok penjadwalan perawat (D4b) ada di <b>langkah 6, setelah sign-off D7</b>, dan terbuka setelah keduanya terisi. Tombol <b>Terbitkan Handoff</b> ada di akhir langkah 6; salinannya, <b>Cetak semua form program</b> dan <b>Reset form</b> ada di menu <b>Lainnya</b> di bilah atas.</li>
   <li><b>URL webhook Make.com</b> terisi otomatis dari hub (IT mengisi <span class="file">"webhook"</span> di <span class="file">config.json</span> sekali) atau diingat per perangkat setelah diisi sekali — tidak perlu ditempel per pasien.</li>
   <li><b>Perawat</b>: reserve slot di NeoSoft → <b>Generate</b> jadwal → <b>Simpan</b> (berkas <span class="file">Jadwal_Nama.json</span>, lampirkan ke rekam medis) → <b>Kirim</b> ke SleekFlow via webhook Make.com, atau <b>Salin</b> untuk tempel manual.</li>
 </ul>
@@ -171,8 +171,9 @@ Pada <b>kunjungan kontrol</b> (tanpa Form 1) kotak alergi tampil di D0, terisi d
 Reminder bertanda <b>[KONDISIONAL]</b> (H+2 "tidak hadir") hanya boleh menyala bila pasien <b>benar-benar tidak datang</b>.
 Gerbang kehadirannya dipasang di skenario Make.com — jangan dikirim tanpa syarat, karena pasien yang hadir akan menerima pesan "kami belum bertemu Anda".</div>
 
-<h3>D5 · Rekomendasi bertahap</h3>
-<p>Bersifat bertahap sesuai kondisi pasien — <b>bukan janji hasil</b>. Pasien membawa pulang salinannya.</p>
+<h3>D5 · Rencana untuk pasien</h3>
+<p>Setiap konsultasi berakhir dengan rencana tertulis yang dibawa pulang pasien: <b>Perlu sekarang</b> (wajib), <b>Bisa menunggu</b>, <b>Bila siap</b> (opsional), dan <b>Tidak perlu saat ini</b> — masing-masing dengan alasan dan perkiraan waktu. "Perlu sekarang" dan "Bisa menunggu" terisi otomatis dari tahap yang disusun di form program; dokter boleh mengubahnya dan menambah alasan. Rencana ini tercetak paling atas di lembar pasien. Bersifat bertahap sesuai kondisi pasien — <b>bukan janji hasil</b>.</p>
+<p><b>Perkiraan biaya</b> diisi <b>perawat atau kasir</b> di langkah 6 (D5b), berupa kisaran — dokter tidak menyebut harga. Kolom yang dikosongkan tercetak "—".</p>
 
 <h3>D6 · Catatan &amp; remarks</h3>
 <p>Remarks menjadi dasar penyusunan reminder oleh CS dan menjadi "rencana kunjungan ini" yang dilihat dokter pada kontrol berikutnya — tulis konkret.</p>
