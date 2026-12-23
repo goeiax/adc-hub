@@ -163,7 +163,7 @@ Pada <b>kunjungan kontrol</b> (tanpa Form 1) kotak alergi tampil di D0, terisi d
 <h3>D4 · Ritme kontrol (dokter) → D4b · Penjadwalan (perawat, langkah 6 setelah sign-off)</h3>
 <p>Di langkah 6, baris <b>Sekarang</b> di atas selalu menyebut satu aksi berikutnya (tunggu tanda tangan dokter → ritme kontrol → Generate → Simpan → Kirim → Terbitkan); tombol 1-2-3 menjadi stepper (✓ selesai, terakota = giliran sekarang). Tombol Terbitkan tampak redup selama dokter belum menandatangani (masih bisa diklik, dengan peringatan). URL webhook Make.com tidak lagi tampil di langkah ini — diisi otomatis dari hub, atau lewat chip HUB → <b>Atur alamat / kunci hub</b>.</p>
 <ul>
-  <li><b>Dokter</b> menetapkan ritme kontrol + tanggal mulai di D4 (langkah 4, bersama rekomendasi bertahap D5). Blok penjadwalan perawat (D4b) ada di <b>langkah 6, setelah sign-off D7</b>, dan terbuka setelah keduanya terisi. Tombol <b>Terbitkan Handoff</b> ada di akhir langkah 6; salinannya, <b>Cetak semua form program</b> dan <b>Reset form</b> ada di menu <b>Lainnya</b> di bilah atas.</li>
+  <li><b>Dokter</b> menetapkan ritme kontrol + tanggal mulai di D4 (langkah 4, bersama rencana untuk pasien D5). Blok penjadwalan perawat (D4b) ada di <b>langkah 6, setelah sign-off D7</b>, dan terbuka setelah keduanya terisi. Tombol <b>Terbitkan Handoff</b> ada di akhir langkah 6; salinannya, <b>Cetak semua form program</b> dan <b>Reset form</b> ada di menu <b>Lainnya</b> di bilah atas.</li>
   <li><b>URL webhook Make.com</b> terisi otomatis dari hub (IT mengisi <span class="file">"webhook"</span> di <span class="file">config.json</span> sekali) atau diingat per perangkat setelah diisi sekali — tidak perlu ditempel per pasien.</li>
   <li><b>Perawat</b>: reserve slot di NeoSoft → <b>Generate</b> jadwal → <b>Simpan</b> (berkas <span class="file">Jadwal_Nama.json</span>, lampirkan ke rekam medis) → <b>Kirim</b> ke SleekFlow via webhook Make.com, atau <b>Salin</b> untuk tempel manual.</li>
 </ul>
@@ -171,8 +171,9 @@ Pada <b>kunjungan kontrol</b> (tanpa Form 1) kotak alergi tampil di D0, terisi d
 Reminder bertanda <b>[KONDISIONAL]</b> (H+2 "tidak hadir") hanya boleh menyala bila pasien <b>benar-benar tidak datang</b>.
 Gerbang kehadirannya dipasang di skenario Make.com — jangan dikirim tanpa syarat, karena pasien yang hadir akan menerima pesan "kami belum bertemu Anda".</div>
 
-<h3>D5 · Rekomendasi bertahap</h3>
-<p>Bersifat bertahap sesuai kondisi pasien — <b>bukan janji hasil</b>. Pasien membawa pulang salinannya.</p>
+<h3>D5 · Rencana untuk pasien</h3>
+<p>Setiap konsultasi berakhir dengan rencana tertulis yang dibawa pulang pasien: <b>Perlu sekarang</b> (wajib), <b>Bisa menunggu</b>, <b>Bila siap</b> (opsional), dan <b>Tidak perlu saat ini</b> — masing-masing dengan alasan dan perkiraan waktu. "Perlu sekarang" dan "Bisa menunggu" terisi otomatis dari tahap yang disusun di form program; dokter boleh mengubahnya dan menambah alasan. Rencana ini tercetak paling atas di lembar pasien. Bersifat bertahap sesuai kondisi pasien — <b>bukan janji hasil</b>.</p>
+<p><b>Perkiraan biaya</b> ada di langkah 6 (D5b) dan terisi otomatis dari <b>daftar harga NeoSoft</b>: prosedur sebagai kisaran per sesi, produk dan obat menurut harga satuan jualnya (obat minum bertanda "/satuan"). Yang tidak ditemukan di daftar harga ditulis "belum termasuk". <b>Perawat atau kasir memeriksa</b> dan boleh mengubah angkanya — ketikan mereka tidak ditimpa; tombol <b>Ambil ulang</b> mengambil harga terbaru. Bila hub atau NeoSoft tidak terjangkau, kolom diisi manual. Dokter tidak menyebut harga. Kolom yang dikosongkan tercetak "—".</p>
 
 <h3>D6 · Catatan &amp; remarks</h3>
 <p>Remarks menjadi dasar penyusunan reminder oleh CS dan menjadi "rencana kunjungan ini" yang dilihat dokter pada kontrol berikutnya — tulis konkret.</p>
@@ -192,7 +193,7 @@ Gerbang kehadirannya dipasang di skenario Make.com — jangan dikirim tanpa syar
 <div class="sec" id="kontrol"><span class="n">4</span><h2>Kunjungan kontrol (mode Kontrol)</h2></div>
 <ul>
   <li><b>Muat Handoff dulu.</b> Palang merah muncul bila belum; penerbitan diblokir. Bila berkas benar-benar hilang, centang "Handoff tidak tersedia" — tercatat sebagai jejak audit di handoff baru.</li>
-  <li><b>Dokter pemeriksa hari ini</b> diisi di K1 — boleh berbeda dari pemilik program; nama inilah yang tercatat di rekam medis &amp; handoff sebagai pemeriksa.</li>
+  <li><b>Dokter pemeriksa</b> terisi otomatis dari handoff (atau akun dokter yang sedang masuk) di bagian Pemeriksaan &amp; diagnosis — ganti bila hari ini dokter lain yang memeriksa; nama inilah yang tercatat di rekam medis &amp; handoff sebagai pemeriksa.</li>
   <li><b>Cara menilai IGA:</b> nilai kondisi <i>hari ini apa adanya</i> (bukan mengingat-ingat perubahan), sambil membuka foto baseline sebagai pembanding. Sistem menghitung selisihnya. Kunjungan &lt; 1 bulan (masa adaptasi) atau foto tak sebanding: tulis di kolom hasil, jangan paksakan angka.</li>
   <li>Penilaian tambahan yang tidak tercakup IGA: <b>bekas acne (PIH/PIE)</b> skala 5 titik, dan <b>pertumbuhan rambut</b> skala standar 7 titik (−3…+3) vs foto baseline.</li>
   <li><b>Sebelum menaikkan tahap:</b> cek dulu apakah rencana kunjungan lalu benar-benar dijalankan. Bila pasien melewati satu tahap, jangan langsung naik — konfirmasi ke dokter pemilik program.</li>
@@ -210,7 +211,7 @@ Gerbang kehadirannya dipasang di skenario Make.com — jangan dikirim tanpa syar
 <ul>
   <li>Satu folder per pasien (mis. <span class="file">RM-00123_Nama/</span>) berisi ketiga jenis berkas — cara paling sederhana agar kontrol berikutnya cepat.</li>
   <li><b>Jangan menyunting isi berkas JSON secara manual</b> — muat dan terbitkan hanya lewat tombol form.</li>
-  <li>Di Form 2, <b>Lainnya ▸ Cetak / Simpan PDF</b> (tombol yang sama ada di kartu "Handoff diterbitkan") menghasilkan <b>Lembar Asesmen Dokter 1 halaman</b>: identitas, alergi, anamnesis, pemeriksaan, diagnosis &amp; derajat, program &amp; tindakan, resep, rencana, riwayat dan sign-off — hanya yang terisi. Data lengkap tetap di berkas Handoff (JSON).</li>
+  <li>Di Form 2, tombol <b>Cetak / Simpan PDF</b> di akhir langkah 6, di sebelah Terbitkan Handoff (tombol yang sama ada di kartu "Handoff diterbitkan") menghasilkan <b>Lembar Asesmen Dokter 1 halaman</b>: identitas, alergi, anamnesis, pemeriksaan, diagnosis &amp; derajat, program &amp; tindakan, resep, rencana, riwayat dan sign-off — hanya yang terisi. Data lengkap tetap di berkas Handoff (JSON).</li>
   <li>Di Form 1, tombol <b>Cetak / Simpan PDF</b> mencetak seluruh isian pasien untuk arsip kertas.</li>
 </ul>
 <h3>ADC Hub — berbagi data lewat jaringan klinik (opsional, dianjurkan)</h3>

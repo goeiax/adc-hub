@@ -92,14 +92,40 @@ function neoGalat(e) {
   if (c === 'ER_ACCESS_DENIED_ERROR' || /Access denied/i.test(m)) return [502, 'NeoSoft menolak login — periksa user/password di neosoft.json atau pembatasan IP'];
   return [502, 'NeoSoft tidak terjangkau: ' + m];
 }
+function neoPool(mysql) {
+  if (!_neoPool) _neoPool = mysql.createPool({ host: NEO.host, port: NEO.port || 3306, user: NEO.user, password: NEO.password, database: NEO.database || undefined, connectionLimit: 2, connectTimeout: 30000, waitForConnections: true, enableKeepAlive: true, keepAliveInitialDelay: 30000, idleTimeout: 3600000, maxIdle: 2 });
+  return _neoPool;
+}
+/* ---- Daftar harga NeoSoft (BACA-SAJA): layanan & produk aktif yang berharga — untuk "Perkiraan biaya" di Form 2.
+   Hanya katalog (kode, nama, jenis, harga, kategori) — tidak ada data pasien. neosoft.json boleh menimpa query
+   lewat harga.sql (satu SELECT, alias k,n,t,h,c) atau memberi mock_harga:[{k,n,t,h,c}] untuk uji tanpa database. */
+const HARGA_SQL = 'SELECT pt.product_treatment_code AS k, pt.product_treatment_name AS n, i.type AS t, pt.price AS h, ptc.category_name AS c ' +
+  'FROM product_treatments pt JOIN items i ON i.sales_information_id = pt.id_product_treatment ' +
+  'LEFT JOIN product_treatment_categories ptc ON ptc.id_product_treatment_category = pt.product_treatment_category_id ' +
+  'WHERE pt.status_product_treatment = 1 AND pt.price > 0 ORDER BY pt.product_treatment_name';
+const hargaAktif = () => !!(NEO && (NEO.mock_harga || NEO.host));
+let _hargaCache = null;
+async function neoHarga() {
+  if (!NEO) return [];
+  const rapi = (rows) => (rows || []).map(x => ({ k: String(x.k || '').trim(), n: String(x.n || '').trim(), t: String(x.t || '').trim(), h: Math.round(Number(x.h) || 0), c: String(x.c || '').trim() })).filter(x => x.n && x.h > 0);
+  if (NEO.mock_harga) return rapi(NEO.mock_harga);
+  const sql = String((NEO.harga || {}).sql || HARGA_SQL).trim();
+  if (!/^select\s/i.test(sql) || /;\s*\S/.test(sql)) throw new Error('neosoft.json: harga.sql harus satu pernyataan SELECT');
+  let mysql; try { mysql = require('mysql2/promise'); } catch (e) { throw new Error('modul mysql2 belum terpasang — jalankan: npm install mysql2 (di folder adc-hub)'); }
+  const conn = await neoPool(mysql).getConnection();
+  try {
+    try { await conn.query('SET SESSION TRANSACTION READ ONLY'); } catch (e) { /* versi lama: tetap SELECT saja */ }
+    const [rows] = await conn.query(sql);
+    return rapi(rows);
+  } finally { conn.release(); }
+}
 async function neoIdentitas(rm) {
   if (!NEO) return null;
   if (NEO.mock) { const m = NEO.mock[rm] || NEO.mock[String(rm).toUpperCase()]; return m ? neoNormal(Object.assign({ rm }, m)) : null; }
   const sql = String((NEO.identitas || {}).sql || '').trim();
   if (!/^select\s/i.test(sql) || /;\s*\S/.test(sql) || !sql.includes('?')) throw new Error('neosoft.json: identitas.sql harus satu pernyataan SELECT dengan satu tanda ?');
   let mysql; try { mysql = require('mysql2/promise'); } catch (e) { throw new Error('modul mysql2 belum terpasang — jalankan: npm install mysql2 (di folder adc-hub)'); }
-  if (!_neoPool) _neoPool = mysql.createPool({ host: NEO.host, port: NEO.port || 3306, user: NEO.user, password: NEO.password, database: NEO.database || undefined, connectionLimit: 2, connectTimeout: 30000, waitForConnections: true, enableKeepAlive: true, keepAliveInitialDelay: 30000, idleTimeout: 3600000, maxIdle: 2 });
-  const conn = await _neoPool.getConnection();
+  const conn = await neoPool(mysql).getConnection();
   try {
     try { await conn.query('SET SESSION TRANSACTION READ ONLY'); } catch (e) { /* versi lama tanpa dukungan: tetap SELECT saja */ }
     const [rows] = await conn.query(sql, [rm]);
@@ -319,7 +345,7 @@ const handler = (req, res) => {
   const ip = ipDari(req);
 
   /* ping tidak butuh kunci — dipakai form untuk deteksi hub */
-  if (parts[1] === 'ping') return kirim(res, 200, { ok: true, app: 'adc-hub', versi: 2, webhook: CFG.webhook || '', login: true, neosoft: neoAktif() });
+  if (parts[1] === 'ping') return kirim(res, 200, { ok: true, app: 'adc-hub', versi: 2, webhook: CFG.webhook || '', login: true, neosoft: neoAktif(), harga: hargaAktif() });
 
   /* lapis 1: kunci perangkat */
   if ((req.headers['x-adc-key'] || '') !== CFG.key) return kirim(res, 401, { error: 'kunci salah. Lihat config.json di folder adc-hub.' });
@@ -391,6 +417,16 @@ const handler = (req, res) => {
     const c = _neoCache[rm]; if (c && Date.now() - c.t < 60000) return jawab(c.d);
     return neoIdentitas(rm).then(d => { _neoCache[rm] = { t: Date.now(), d }; audit({ aksi: 'neosoft', ip, user: sesi.id, rm, detail: d ? 'ada' : 'tidak ada' }); return jawab(d); })
       .catch(e => { const g = neoGalat(e); console.error(g[1]); audit({ aksi: 'neosoft', ip, user: sesi.id, rm, detail: 'gagal: ' + String(e.message).slice(0, 80) }); return kirim(res, g[0], { error: g[1] }); });
+  }
+
+  /* daftar harga dari NeoSoft (baca-saja; disimpan 10 menit di memori hub) */
+  if (req.method === 'GET' && parts[1] === 'harga') {
+    if (!boleh('lihat')) return tolak('lihat');
+    if (!hargaAktif()) return kirim(res, 404, { error: 'Daftar harga NeoSoft belum dikonfigurasi di hub (neosoft.json)' });
+    const jawab = (c) => kirim(res, 200, { ok: true, sumber: 'neosoft', diambil: new Date(c.t).toISOString(), baris: c.baris });
+    if (_hargaCache && Date.now() - _hargaCache.t < 600000 && parts[2] !== 'segar') return jawab(_hargaCache);
+    return neoHarga().then(baris => { _hargaCache = { t: Date.now(), baris }; audit({ aksi: 'harga', ip, user: sesi.id, detail: baris.length + ' baris' }); return jawab(_hargaCache); })
+      .catch(e => { const g = neoGalat(e); console.error(g[1]); audit({ aksi: 'harga', ip, user: sesi.id, detail: 'gagal: ' + String(e.message).slice(0, 80) }); return kirim(res, g[0], { error: g[1] }); });
   }
 
   /* tanda tangan dokter: konfirmasi PIN -> stempel */
